@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_description">FocusLock uses this permission only to detect which app is open, so it can block the distracting apps you chose during focus sessions and schedules. No data leaves your phone.</string>
+</resources>

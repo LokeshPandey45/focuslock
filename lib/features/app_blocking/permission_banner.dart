@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/platform/capabilities.dart';
+import '../../core/theme/app_theme.dart';
+import '../../shared/providers/app_controller.dart';
+import '../../shared/widgets/widgets.dart';
+
+/// Shows what is needed for blocking on this device.
+class PermissionBanner extends ConsumerWidget {
+  const PermissionBanner({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.watch(appControllerProvider);
+    final caps = PlatformCapabilities.current;
+    if (!caps.appBlocking) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: AppCard(
+          child: Row(children: [
+            const Icon(Icons.info_outline_rounded, color: AppColors.blue),
+            const SizedBox(width: 12),
+            Expanded(child: Text(caps.blockingNote, style: const TextStyle(fontSize: 13, height: 1.4))),
+          ]),
+        ),
+      );
+    }
+    if (c.permissionGranted) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: AppCard(
+        color: const Color(0xFFFFF4E5),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [
+            Icon(Icons.warning_amber_rounded, color: AppColors.warning),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text('Turn on app blocking',
+                  style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF6B3E00))),
+            ),
+          ]),
+          const SizedBox(height: 6),
+          const Text(
+            'FocusLock needs Android Accessibility permission to see which app is open and block distracting apps. '
+            'Nothing is recorded or sent anywhere.',
+            style: TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF6B3E00)),
+          ),
+          const SizedBox(height: 10),
+          FilledButton(
+            onPressed: () => showPermissionGuide(context, ref),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+            child: const Text('Enable now'),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+Future<void> showPermissionGuide(BuildContext context, WidgetRef ref) {
+  final c = ref.read(appControllerProvider);
+  return showDialog(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Enable app blocking'),
+      content: const Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('1. Tap "Open settings".'),
+          SizedBox(height: 6),
+          Text('2. Open "Installed apps" / "Downloaded apps".'),
+          SizedBox(height: 6),
+          Text('3. Choose "FocusLock App Blocker" and turn it ON.'),
+          SizedBox(height: 6),
+          Text('4. Come back to FocusLock.'),
+          SizedBox(height: 12),
+          Text(
+            'Tip: On Xiaomi, Oppo, Vivo, Realme and Samsung phones also allow FocusLock to run in background '
+            '(Battery > No restrictions), otherwise the phone may stop the blocker.',
+            style: TextStyle(fontSize: 12),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
+        FilledButton(
+          onPressed: () {
+            Navigator.pop(ctx);
+            c.blocker.openPermissionSettings();
+          },
+          child: const Text('Open settings'),
+        ),
+      ],
+    ),
+  );
+}

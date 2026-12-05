@@ -1,0 +1,137 @@
+package com.focuslock.focuslock
+
+import android.accessibilityservice.AccessibilityService
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+
+/**
+ * Watches which app is in the foreground and sends the user away from blocked apps.
+ * Works without internet. Rules come from [BlockConfig].
+ */
+class BlockerAccessibilityService : AccessibilityService() {
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var lastBlockedPkg: String? = null
+    private var lastBlockedAt = 0L
+    private var lastReelsCheck = 0L
+
+    private val settingsPackages = setOf(
+        "com.android.settings",
+        "com.google.android.packageinstaller",
+        "com.android.packageinstaller",
+        "com.miui.securitycenter",
+    )
+
+    // Packages where we try to detect Reels / Shorts screens.
+    private val reelsPackages = setOf(
+        "com.instagram.android",
+        "com.google.android.youtube",
+        "com.facebook.katana",
+    )
+    private val reelsIdHints = listOf("clips_viewer", "clips_video", "reel_viewer", "reel_recycler",
+        "reel_player", "reels_", "shorts")
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        instance = this
+    }
+
+    override fun onDestroy() {
+        instance = null
+        super.onDestroy()
+    }
+
+    override fun onInterrupt() {}
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event == null) return
+        val pkg = event.packageName?.toString() ?: return
+        if (pkg == packageName) return
+
+        val config = BlockConfig.load(this)
+        val now = System.currentTimeMillis()
+        val blocked = config.blockedNow(now)
+        val active = config.sessionEnd > now || blocked.isNotEmpty()
+        if (!active) return
+
+        // 1) The whole app is blocked
+        if (pkg in blocked) {
+            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+                event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+                blockApp(pkg)
+            }
+            return
+        }
+
+        // 2) Strict mode: don't allow turning FocusLock off / uninstalling while blocking
+        if (config.strict && pkg in settingsPackages) {
+            if (windowMentionsFocusLock()) {
+                performGlobalAction(GLOBAL_ACTION_HOME)
+            }
+            return
+        }
+
+        // 3) Reels / Shorts only (app itself allowed, e.g. for DMs)
+        if (config.blockReels && pkg in reelsPackages && now - lastReelsCheck > 700) {
+            lastReelsCheck = now
+            if (isOnReelsScreen()) {
+                BlockConfig.recordBlock(this, "$pkg#reels")
+                performGlobalAction(GLOBAL_ACTION_BACK)
+            }
+        }
+    }
+
+    private fun blockApp(pkg: String) {
+        val now = System.currentTimeMillis()
+        if (pkg == lastBlockedPkg && now - lastBlockedAt < 1500) return
+        lastBlockedPkg = pkg
+        lastBlockedAt = now
+
+        BlockConfig.recordBlock(this, pkg)
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        handler.postDelayed({
+            try {
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    putExtra(MainActivity.EXTRA_BLOCKED_PACKAGE, pkg)
+                }
+                startActivity(intent)
+            } catch (e: Exception) {
+                // If the OS refuses to open our screen, the user is still sent home.
+            }
+        }, 250)
+    }
+
+    private fun windowMentionsFocusLock(): Boolean {
+        val root = rootInActiveWindow ?: return false
+        return try {
+            root.findAccessibilityNodeInfosByText("FocusLock")?.isNotEmpty() == true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun isOnReelsScreen(): Boolean {
+        val root = rootInActiveWindow ?: return false
+        var visited = 0
+        val stack = ArrayDeque<AccessibilityNodeInfo>()
+        stack.addLast(root)
+        while (stack.isNotEmpty() && visited < 400) {
+            val node = stack.removeLast()
+            visited++
+            val id = node.viewIdResourceName?.lowercase()
+            if (id != null && reelsIdHints.any { id.contains(it) } && node.isVisibleToUser) return true
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { stack.addLast(it) }
+            }
+        }
+        return false
+    }
+
+    companion object {
+        var instance: BlockerAccessibilityService? = null
+    }
+}

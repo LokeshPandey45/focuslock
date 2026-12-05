@@ -1,0 +1,65 @@
+name: Build FocusLock
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  android-and-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Generates the standard Flutter platform files (gradle, iOS project, web/index.html, icons)
+      # WITHOUT overwriting the custom files already in this repo (manifest, Kotlin blocker, lib/).
+      - name: Generate platform scaffolding
+        run: flutter create --platforms=android,ios,web --org com.focuslock --project-name focuslock .
+
+      - run: flutter pub get
+
+      - name: Analyze (report only)
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings || true
+
+      - name: Tests
+        run: flutter test
+
+      - name: Build Android APK
+        run: flutter build apk --release
+
+      - name: Build Web (PWA)
+        run: flutter build web --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FocusLock-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FocusLock-web
+          path: build/web
+
+  ios-unsigned:
+    # Proves the iOS project compiles. Installing on an iPhone needs Apple signing (see README).
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter create --platforms=android,ios,web --org com.focuslock --project-name focuslock .
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
