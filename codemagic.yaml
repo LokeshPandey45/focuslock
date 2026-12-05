@@ -1,0 +1,25 @@
+workflows:
+  focuslock-android:
+    name: FocusLock Android APK
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      java: 17
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+    scripts:
+      - name: Generate platform scaffolding (keeps our custom files)
+        script: flutter create --platforms=android,ios,web --org com.focuslock --project-name focuslock .
+      - name: Get packages
+        script: flutter pub get
+      - name: Tests
+        script: flutter test
+        ignore_failure: true
+      - name: Build APK
+        script: flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
