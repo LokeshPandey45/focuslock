@@ -75,6 +75,17 @@ class Blocker {
     }
   }
 
+  /// Opens the Android file picker and returns the chosen file's text (null if cancelled).
+  Future<String?> pickBackupText() async {
+    if (!isSupported) return null;
+    try {
+      return await _channel.invokeMethod<String>('pickBackupText');
+    } catch (e) {
+      debugPrint('pickBackupText failed: $e');
+      return null;
+    }
+  }
+
   Future<void> requestIgnoreBattery() => _call('requestIgnoreBattery');
   Future<void> openAutostart() => _call('openAutostart');
   Future<void> openAppSettings() => _call('openAppSettings');

@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/platform/blocker.dart';
 import '../../shared/providers/app_controller.dart';
 import '../../shared/widgets/widgets.dart';
 
@@ -31,16 +31,14 @@ Future<void> shareBackup(BuildContext context, WidgetRef ref) async {
 Future<bool> pickAndRestore(BuildContext context, WidgetRef ref) async {
   final c = ref.read(appControllerProvider);
   if (c.hasPin && !await requireParentPin(context, ref)) return false;
-  FilePickerResult? result;
-  try {
-    result = await FilePicker.platform.pickFiles(type: FileType.any, withData: true);
-  } catch (e) {
-    if (context.mounted) toast(context, 'Could not open files: $e');
-    return false;
+  final String? raw;
+  if (Blocker.instance.isSupported) {
+    raw = await Blocker.instance.pickBackupText();
+  } else {
+    if (!context.mounted) return false;
+    raw = await _pasteBackup(context); // iPhone / web: paste the backup text
   }
-  final bytes = result?.files.single.bytes;
-  if (bytes == null) return false;
-  final raw = utf8.decode(bytes, allowMalformed: true);
+  if (raw == null || raw.trim().isEmpty) return false;
   final (int, int, int) counts;
   try {
     counts = c.inspectBackup(raw);
@@ -60,4 +58,23 @@ Future<bool> pickAndRestore(BuildContext context, WidgetRef ref) async {
   await c.restoreBackup(raw);
   if (context.mounted) toast(context, 'Backup restored');
   return true;
+}
+
+Future<String?> _pasteBackup(BuildContext context) {
+  final ctrl = TextEditingController();
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Restore from backup'),
+      content: TextField(
+        controller: ctrl,
+        maxLines: 8,
+        decoration: const InputDecoration(hintText: 'Open the backup file, copy all its text and paste it here'),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Continue')),
+      ],
+    ),
+  );
 }

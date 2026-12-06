@@ -22,6 +22,7 @@ import java.io.ByteArrayOutputStream
 class MainActivity : FlutterActivity() {
 
     private var channel: MethodChannel? = null
+    private var pendingPick: MethodChannel.Result? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -44,6 +45,19 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "getHealth" -> result.success(health())
+                "pickBackupText" -> {
+                    pendingPick?.success(null)
+                    pendingPick = result
+                    try {
+                        val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("*/*")
+                        startActivityForResult(i, PICK_BACKUP)
+                    } catch (e: Exception) {
+                        pendingPick = null
+                        result.success(null)
+                    }
+                }
                 "requestIgnoreBattery" -> {
                     try {
                         val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
@@ -134,6 +148,26 @@ class MainActivity : FlutterActivity() {
         return false
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != PICK_BACKUP) return
+        val r = pendingPick ?: return
+        pendingPick = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            r.success(null)
+            return
+        }
+        Thread {
+            val text = try {
+                contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
+            } catch (e: Exception) {
+                null
+            }
+            mainHandler.post { r.success(text) }
+        }.start()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -188,6 +222,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         const val CHANNEL = "focuslock/blocker"
+        const val PICK_BACKUP = 9001
         const val EXTRA_BLOCKED_PACKAGE = "blocked_package"
         var pendingBlock: String? = null
     }
