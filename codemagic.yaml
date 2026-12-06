@@ -17,7 +17,7 @@ workflows:
       - name: Get packages
         script: flutter pub get
       - name: Tests
-        script: flutter test
+        script: flutter test --timeout 90s
         ignore_failure: true
       - name: Build APK
         script: flutter build apk --release

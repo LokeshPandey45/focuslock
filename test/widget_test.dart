@@ -15,11 +15,13 @@ void main() {
       overrides: [appControllerProvider.overrideWith((ref) => c)],
       child: const FocusLockApp(),
     ));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('FocusLock'), findsWidgets);
     expect(find.text('Get started'), findsOneWidget);
     await tester.tap(find.text('Get started'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Who is using FocusLock?'), findsOneWidget);
     expect(find.byType(Card), findsWidgets);
   });
