@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/platform/capabilities.dart';
 import '../../core/theme/app_theme.dart';
@@ -22,6 +23,38 @@ class PermissionBanner extends ConsumerWidget {
             const Icon(Icons.info_outline_rounded, color: AppColors.blue),
             const SizedBox(width: 12),
             Expanded(child: Text(caps.blockingNote, style: const TextStyle(fontSize: 13, height: 1.4))),
+          ]),
+        ),
+      );
+    }
+    if (c.permissionGranted && c.health.killed) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: AppCard(
+          color: AppColors.danger.withValues(alpha: 0.1),
+          onTap: () => context.push('/protection'),
+          child: const Row(children: [
+            Icon(Icons.error_rounded, color: AppColors.danger),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text('Your phone stopped the blocker. Tap to fix and keep it running after "Close all apps".',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
+            Icon(Icons.chevron_right_rounded),
+          ]),
+        ),
+      );
+    }
+    if (c.permissionGranted && !c.health.batteryUnrestricted && c.health.aggressiveOem) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: AppCard(
+          onTap: () => context.push('/protection'),
+          child: const Row(children: [
+            Icon(Icons.battery_alert_rounded, color: AppColors.warning),
+            SizedBox(width: 10),
+            Expanded(child: Text('Keep FocusLock running: 3 quick steps so "Close all apps" does not stop blocking.')),
+            Icon(Icons.chevron_right_rounded),
           ]),
         ),
       );

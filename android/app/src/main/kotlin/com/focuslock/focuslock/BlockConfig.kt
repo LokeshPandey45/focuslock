@@ -28,6 +28,7 @@ class BlockConfig(
     val schedules: List<Schedule>,
     val strict: Boolean,
     val blockReels: Boolean,
+    val keepAlive: Boolean = true,
 ) {
 
     /** Apps that must be blocked right now. */
@@ -62,7 +63,7 @@ class BlockConfig(
         private var cachedRaw: String? = null
         private var cached: BlockConfig = empty()
 
-        fun empty() = BlockConfig(0, emptySet(), emptyList(), false, false)
+        fun empty() = BlockConfig(0, emptySet(), emptyList(), false, false, false)
 
         /** Calendar.SUNDAY=1..SATURDAY=7  ->  Monday=1..Sunday=7 */
         fun mondayBased(calendarDow: Int): Int = ((calendarDow + 5) % 7) + 1
@@ -106,6 +107,7 @@ class BlockConfig(
                 list,
                 o.optBoolean("strict", false),
                 o.optBoolean("blockReels", false),
+                o.optBoolean("keepAlive", true),
             )
         }
 

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/achievements/achievements_screen.dart';
 import '../features/analytics/stats_screen.dart';
 import '../features/app_blocking/blocked_screen.dart';
+import '../features/app_blocking/protection_screen.dart';
 import '../features/app_blocking/select_apps_screen.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
@@ -14,6 +15,7 @@ import '../features/focus_sessions/sound_picker.dart';
 import '../features/goals/goal_detail_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/goals/subject_detail_screen.dart';
+import '../features/help/tour_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/parent_dashboard/parent_dashboard_screen.dart';
 import '../features/profiles/profiles_screen.dart';
@@ -30,7 +32,8 @@ GoRouter buildRouter(AppController c) {
     redirect: (context, state) {
       final loc = state.matchedLocation;
       if (!c.onboarded) return loc == '/onboarding' ? null : '/onboarding';
-      if (loc == '/onboarding') return '/home';
+      if (loc == '/onboarding') return c.tourSeen ? '/home' : '/tour';
+      if (!c.tourSeen && !c.hasActive && loc != '/tour' && loc != '/blocked') return '/tour';
       // While a focus session runs, stay in focus mode.
       if (c.hasActive && loc != '/focus' && loc != '/blocked') return '/focus';
       if (!c.hasActive && loc == '/focus') return c.lastFinished != null ? '/complete' : '/home';
@@ -47,6 +50,9 @@ GoRouter buildRouter(AppController c) {
       GoRoute(path: '/select-apps', builder: (_, s) => SelectAppsScreen(profileId: s.uri.queryParameters['profile'])),
       GoRoute(path: '/schedules', builder: (_, __) => const ScheduleScreen()),
       GoRoute(path: '/sounds', builder: (_, __) => const SoundsScreen()),
+      GoRoute(path: '/protection', builder: (_, __) => const ProtectionScreen()),
+      GoRoute(path: '/tour', builder: (_, __) => const TourScreen()),
+      GoRoute(path: '/help', builder: (_, __) => const HelpScreen()),
       GoRoute(path: '/calendar', builder: (_, __) => const CalendarScreen()),
       GoRoute(path: '/homework', builder: (_, __) => const HomeworkScreen()),
       GoRoute(path: '/parent', builder: (_, __) => const ParentDashboardScreen()),

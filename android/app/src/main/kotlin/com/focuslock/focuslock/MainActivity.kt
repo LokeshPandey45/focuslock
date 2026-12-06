@@ -1,6 +1,11 @@
 package com.focuslock.focuslock
 
+import android.Manifest
 import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -35,6 +40,30 @@ class MainActivity : FlutterActivity() {
                 "saveConfig" -> {
                     val json = call.argument<String>("json") ?: "{}"
                     BlockConfig.save(applicationContext, json)
+                    FocusGuardService.ensure(applicationContext)
+                    result.success(true)
+                }
+                "getHealth" -> result.success(health())
+                "requestIgnoreBattery" -> {
+                    try {
+                        val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                        i.data = Uri.parse("package:$packageName")
+                        startActivity(i)
+                    } catch (e: Exception) {
+                        openAppDetails()
+                    }
+                    result.success(true)
+                }
+                "openAutostart" -> result.success(openAutostart())
+                "openAppSettings" -> {
+                    openAppDetails()
+                    result.success(true)
+                }
+                "requestNotifications" -> {
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 11)
+                    }
                     result.success(true)
                 }
                 "getBlockStats" -> result.success(BlockConfig.stats(applicationContext))
@@ -53,6 +82,56 @@ class MainActivity : FlutterActivity() {
             }
         }
         handleIntent(intent)
+        FocusGuardService.ensure(applicationContext)
+    }
+
+    private fun health(): Map<String, Any?> {
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
+        val notifOk = Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        return mapOf(
+            "enabled" to isServiceEnabled(),
+            "running" to (BlockerAccessibilityService.instance != null),
+            "batteryUnrestricted" to pm.isIgnoringBatteryOptimizations(packageName),
+            "notificationsAllowed" to notifOk,
+            "manufacturer" to Build.MANUFACTURER.lowercase(),
+        )
+    }
+
+    private fun openAppDetails() {
+        try {
+            val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(i)
+        } catch (e: Exception) {}
+    }
+
+    /** Opens the phone maker's autostart / background screen. Returns false if only app details opened. */
+    private fun openAutostart(): Boolean {
+        val candidates = listOf(
+            ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+            ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+            ComponentName("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"),
+            ComponentName("com.oplus.safecenter", "com.oplus.safecenter.permission.startup.StartupAppListActivity"),
+            ComponentName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),
+            ComponentName("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"),
+            ComponentName("com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"),
+            ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+            ComponentName("com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"),
+            ComponentName("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
+            ComponentName("com.asus.mobilemanager", "com.asus.mobilemanager.MainActivity"),
+        )
+        for (c in candidates) {
+            try {
+                val i = Intent().setComponent(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (packageManager.resolveActivity(i, 0) != null) {
+                    startActivity(i)
+                    return true
+                }
+            } catch (e: Exception) {}
+        }
+        openAppDetails()
+        return false
     }
 
     override fun onNewIntent(intent: Intent) {

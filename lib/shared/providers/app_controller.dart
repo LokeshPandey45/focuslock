@@ -57,6 +57,10 @@ class AppController extends ChangeNotifier {
   List<InstalledApp> installedApps = [];
   bool appsLoading = false;
   bool permissionGranted = false;
+  BlockerHealth health = const BlockerHealth();
+  bool keepAlive = true; // Always-on protection (Focus Guard notification)
+  bool tourSeen = false;
+  bool helpHinglish = true;
   Map<String, Map<String, int>> blockStats = {};
   bool parentUnlocked = false;
   FocusSession? lastFinished;
@@ -84,6 +88,9 @@ class AppController extends ChangeNotifier {
     activeProfileId = j['activeProfileId'];
     parentPinHash = j['parentPinHash'];
     darkMode = j['darkMode'] ?? false;
+    keepAlive = j['keepAlive'] ?? true;
+    tourSeen = j['tourSeen'] ?? false;
+    helpHinglish = j['helpHinglish'] ?? true;
     goals = _list(j['goals'], Goal.fromJson);
     subjects = _list(j['subjects'], Subject.fromJson);
     tasks = _list(j['tasks'], PlanTask.fromJson);
@@ -162,6 +169,9 @@ class AppController extends ChangeNotifier {
         'activeProfileId': activeProfileId,
         'parentPinHash': parentPinHash,
         'darkMode': darkMode,
+        'keepAlive': keepAlive,
+        'tourSeen': tourSeen,
+        'helpHinglish': helpHinglish,
         'goals': goals.map((e) => e.toJson()).toList(),
         'subjects': subjects.map((e) => e.toJson()).toList(),
         'tasks': tasks.map((e) => e.toJson()).toList(),
@@ -733,15 +743,36 @@ class AppController extends ChangeNotifier {
           .toList(),
       'strict': p.effectiveStrict,
       'blockReels': p.blockReels,
+      'keepAlive': keepAlive,
     });
   }
 
   Future<void> refreshPermission() async {
     final v = await _blocker.isPermissionGranted();
-    if (v != permissionGranted) {
-      permissionGranted = v;
-      notifyListeners();
-    }
+    final h = await _blocker.health();
+    final changed = v != permissionGranted ||
+        h.running != health.running ||
+        h.enabled != health.enabled ||
+        h.batteryUnrestricted != health.batteryUnrestricted ||
+        h.notificationsAllowed != health.notificationsAllowed;
+    permissionGranted = v;
+    health = h;
+    if (changed) notifyListeners();
+  }
+
+  Future<void> markTourSeen() async {
+    tourSeen = true;
+    await _save();
+  }
+
+  Future<void> setHelpHinglish(bool v) async {
+    helpHinglish = v;
+    await _save();
+  }
+
+  Future<void> setKeepAlive(bool v) async {
+    keepAlive = v;
+    await _save(sync: true);
   }
 
   Future<void> loadInstalledApps({bool force = false}) async {

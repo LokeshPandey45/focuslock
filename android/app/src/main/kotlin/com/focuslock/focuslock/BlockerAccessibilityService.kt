@@ -34,9 +34,12 @@ class BlockerAccessibilityService : AccessibilityService() {
     private val reelsIdHints = listOf("clips_viewer", "clips_video", "reel_viewer", "reel_recycler",
         "reel_player", "reels_", "shorts")
 
+    private var lastGuardCheck = 0L
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        FocusGuardService.ensure(this)
     }
 
     override fun onDestroy() {
@@ -53,6 +56,10 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         val config = BlockConfig.load(this)
         val now = System.currentTimeMillis()
+        if (now - lastGuardCheck > 5 * 60_000) {
+            lastGuardCheck = now
+            FocusGuardService.ensure(this)
+        }
         val blocked = config.blockedNow(now)
         val active = config.sessionEnd > now || blocked.isNotEmpty()
         if (!active) return

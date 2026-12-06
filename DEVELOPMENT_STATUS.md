@@ -24,6 +24,20 @@ Played with `just_audio` (`lib/core/services/focus_sounds.dart`): chosen in the 
 or on the focus screen (mute + volume). Stops on pause/break and at session end. Child profiles see only
 non-binaural sounds. Om is synthesized; a real recorded chant can replace `om_chant.m4a` later.
 
+## v1.1 additions (2026-12-06)
+
+- **Focus Guard** (`FocusGuardService.kt`): foreground service (type `specialUse`) with a low-priority ongoing
+  notification so OEM cleaners ("close all apps") don't kill the blocker. Started from the app, from the
+  accessibility service and after every config save; stops itself when not needed unless "Always-on protection".
+- **Health check**: `getHealth` reports enabled vs actually running (killed by OEM), battery optimisation,
+  notification permission and manufacturer. Dashboard shows a red banner when the blocker was killed.
+- **Keep FocusLock running** screen: battery exemption request, OEM autostart deep links (Xiaomi, Oppo/Realme,
+  Vivo/iQOO, OnePlus, Huawei, Samsung, Asus), recents-lock instructions per brand, notification permission.
+- **Backup to file / Restore** (share_plus, file_picker), also on the first screen for new phones.
+- **In-app tour** (shown once after the first profile, per mode) and **Help** screen with articles in
+  Hinglish/English and how-to video links (`help_content.dart` → `howToVideos`, fill URLs after upload).
+- Version 1.1.0+2 shown in Settings.
+
 ## Phases
 
 | Phase | Scope | Status |

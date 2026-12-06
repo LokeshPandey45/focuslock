@@ -50,6 +50,36 @@ class Blocker {
     }
   }
 
+  Future<BlockerHealth> health() async {
+    if (!isSupported) return const BlockerHealth();
+    try {
+      final m = Map<String, dynamic>.from(await _channel.invokeMethod<Map>('getHealth') ?? {});
+      return BlockerHealth(
+        enabled: m['enabled'] == true,
+        running: m['running'] == true,
+        batteryUnrestricted: m['batteryUnrestricted'] == true,
+        notificationsAllowed: m['notificationsAllowed'] != false,
+        manufacturer: (m['manufacturer'] ?? '').toString(),
+      );
+    } catch (_) {
+      return const BlockerHealth();
+    }
+  }
+
+  Future<void> _call(String method) async {
+    if (!isSupported) return;
+    try {
+      await _channel.invokeMethod(method);
+    } catch (e) {
+      debugPrint('$method failed: $e');
+    }
+  }
+
+  Future<void> requestIgnoreBattery() => _call('requestIgnoreBattery');
+  Future<void> openAutostart() => _call('openAutostart');
+  Future<void> openAppSettings() => _call('openAppSettings');
+  Future<void> requestNotifications() => _call('requestNotifications');
+
   Future<void> saveConfig(Map<String, dynamic> config) async {
     if (!isSupported) return;
     try {
@@ -101,4 +131,26 @@ class Blocker {
       return [];
     }
   }
+}
+
+class BlockerHealth {
+  final bool enabled; // switched on in Accessibility settings
+  final bool running; // service actually alive right now
+  final bool batteryUnrestricted;
+  final bool notificationsAllowed;
+  final String manufacturer;
+  const BlockerHealth({
+    this.enabled = false,
+    this.running = false,
+    this.batteryUnrestricted = false,
+    this.notificationsAllowed = true,
+    this.manufacturer = '',
+  });
+
+  /// Turned on but killed by the phone (common after "clear all" on Xiaomi/Oppo/Vivo/Realme).
+  bool get killed => enabled && !running;
+
+  /// Phones known to kill background apps aggressively.
+  bool get aggressiveOem => const ['xiaomi', 'redmi', 'poco', 'oppo', 'realme', 'vivo', 'iqoo', 'oneplus', 'huawei', 'honor', 'samsung', 'tecno', 'infinix', 'itel']
+      .any((b) => manufacturer.contains(b));
 }

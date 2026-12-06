@@ -143,6 +143,12 @@ class SettingsScreen extends ConsumerWidget {
               onTap: caps.appBlocking ? () => showPermissionGuide(context, ref) : null,
             ),
             ListTile(
+              leading: Icon(Icons.shield_rounded, color: c.health.killed ? AppColors.danger : null),
+              title: const Text('Keep FocusLock running'),
+              subtitle: const Text('Stop the phone from closing the blocker (battery, autostart, recents)'),
+              onTap: () => context.push('/protection'),
+            ),
+            ListTile(
               leading: const Icon(Icons.apps_rounded),
               title: const Text('Manage blocked apps'),
               trailing: Text('${p.blockedApps.length}'),
@@ -171,6 +177,12 @@ class SettingsScreen extends ConsumerWidget {
         AppCard(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Column(children: [
+            ListTile(
+              leading: const Icon(Icons.help_rounded),
+              title: const Text('Help & app tour'),
+              subtitle: const Text('Tour, how-to videos and guides (Hinglish / English)'),
+              onTap: () => context.push('/help'),
+            ),
             ListTile(
               leading: const Icon(Icons.family_restroom_rounded),
               title: const Text('Parent dashboard'),
@@ -242,7 +254,7 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         Center(
-          child: Text('FocusLock 1.0 · Focus. Learn. Achieve.',
+          child: Text('FocusLock 1.1 (build 2) · Focus. Learn. Achieve.',
               style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)),
         ),
         const SizedBox(height: 24),
