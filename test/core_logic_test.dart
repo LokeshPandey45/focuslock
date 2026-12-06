@@ -105,6 +105,29 @@ void main() {
       expect(c.profile!.points, 25 ~/ 5 + 5);
     });
 
+    test('backup restores everything on a fresh device', () async {
+      final c = AppController();
+      await c.init();
+      await c.createProfile(name: 'Backup', mode: UserMode.career);
+      await c.setPin('4321');
+      await c.startSession(minutes: 10);
+      c.finishSession(completed: true);
+      final raw = c.backupJson();
+      expect(c.inspectBackup(raw).$1, 1);
+
+      SharedPreferences.setMockInitialValues({});
+      final fresh = AppController();
+      await fresh.init();
+      expect(fresh.onboarded, isFalse);
+      await fresh.restoreBackup(raw);
+      expect(fresh.profile!.name, 'Backup');
+      expect(fresh.mySubjects.length, c.mySubjects.length);
+      expect(fresh.totalMinutes, 10);
+      fresh.lockParent();
+      expect(fresh.verifyPin('4321'), isTrue);
+      expect(() => fresh.inspectBackup('{"hello":1}'), throwsFormatException);
+    });
+
     test('data persists across restarts', () async {
       final c = AppController();
       await c.init();

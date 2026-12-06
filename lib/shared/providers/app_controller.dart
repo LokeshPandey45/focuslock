@@ -66,7 +66,20 @@ class AppController extends ChangeNotifier {
   // ================================================================ lifecycle
 
   Future<void> init() async {
-    final j = await _store.load();
+    _apply(await _store.load());
+    loaded = true;
+    // Session finished while the app was closed / phone restarted.
+    final a = active;
+    if (a != null && !a.isPaused && a.remainingSeconds(DateTime.now()) <= 0) {
+      finishSession(completed: true);
+    }
+    notifyListeners();
+    await syncBlocker();
+    await refreshPermission();
+    await refreshBlockStats();
+  }
+
+  void _apply(Map<String, dynamic> j) {
     profiles = _list(j['profiles'], Profile.fromJson);
     activeProfileId = j['activeProfileId'];
     parentPinHash = j['parentPinHash'];
@@ -83,16 +96,54 @@ class AppController extends ChangeNotifier {
       active = null;
     }
     if (profile == null && profiles.isNotEmpty) activeProfileId = profiles.first.id;
-    loaded = true;
-    // Session finished while the app was closed / phone restarted.
-    final a = active;
-    if (a != null && !a.isPaused && a.remainingSeconds(DateTime.now()) <= 0) {
-      finishSession(completed: true);
+  }
+
+  // ================================================================ backup & restore
+
+  /// Full backup as JSON text (includes the hashed parent PIN so parent controls survive a restore).
+  String backupJson() => const JsonEncoder.withIndent(' ').convert({
+        'app': 'focuslock',
+        'backupVersion': 1,
+        'createdAt': DateTime.now().toIso8601String(),
+        'data': toJson()..remove('active'),
+      });
+
+  String backupFileName() {
+    final n = DateTime.now();
+    return 'FocusLock-backup-${dayKey(n)}-${n.hour.toString().padLeft(2, '0')}${n.minute.toString().padLeft(2, '0')}.json';
+  }
+
+  /// Checks a backup without changing anything. Returns (profiles, sessions, tasks) counts.
+  (int, int, int) inspectBackup(String raw) {
+    final data = _backupData(raw);
+    return ((data['profiles'] as List?)?.length ?? 0, (data['sessions'] as List?)?.length ?? 0, (data['tasks'] as List?)?.length ?? 0);
+  }
+
+  Map<String, dynamic> _backupData(String raw) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } catch (_) {
+      throw const FormatException('This is not a FocusLock backup file.');
     }
-    notifyListeners();
-    await syncBlocker();
-    await refreshPermission();
-    await refreshBlockStats();
+    if (decoded is! Map || decoded['app'] != 'focuslock' || decoded['data'] is! Map) {
+      throw const FormatException('This is not a FocusLock backup file.');
+    }
+    final data = Map<String, dynamic>.from(decoded['data'] as Map);
+    if (data['profiles'] is! List || (data['profiles'] as List).isEmpty) {
+      throw const FormatException('The backup has no profiles.');
+    }
+    return data;
+  }
+
+  /// Replaces all data on this device with the backup. Throws FormatException if invalid.
+  Future<void> restoreBackup(String raw) async {
+    final data = _backupData(raw);
+    _apply(data);
+    active = null;
+    parentUnlocked = false;
+    lastFinished = null;
+    await _save(sync: true);
   }
 
   static List<T> _list<T>(dynamic v, T Function(Map<String, dynamic>) f) {

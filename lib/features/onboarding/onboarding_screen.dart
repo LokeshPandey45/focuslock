@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../shared/models/models.dart';
 import '../../shared/providers/app_controller.dart';
 import '../../shared/widgets/widgets.dart';
+import '../settings/backup.dart';
 
 /// Splash + onboarding + user mode selection + first profile creation.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -105,6 +106,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           SizedBox(
             width: double.infinity,
             child: FilledButton(onPressed: () => setState(() => step = 1), child: const Text('Get started')),
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: () => pickAndRestore(context, ref),
+            icon: const Icon(Icons.restore_rounded),
+            label: const Text('New phone? Restore from backup'),
           ),
         ],
       ),

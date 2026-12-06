@@ -10,6 +10,7 @@ import '../../shared/models/models.dart';
 import '../../shared/providers/app_controller.dart';
 import '../../shared/widgets/widgets.dart';
 import '../app_blocking/permission_banner.dart';
+import 'backup.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -199,12 +200,25 @@ class SettingsScreen extends ConsumerWidget {
             const ListTile(
               leading: Icon(Icons.lock_person_rounded),
               title: Text('Stored only on this device'),
-              subtitle: Text('No account, no ads, no tracking. Cloud sync will be opt-in.'),
+              subtitle: Text('No account, no ads, no tracking. Uninstalling the app deletes the data – keep a backup.'),
             ),
             ListTile(
-              leading: const Icon(Icons.download_rounded),
-              title: const Text('Export my data'),
-              subtitle: const Text('Copies all data as JSON'),
+              leading: const Icon(Icons.backup_rounded),
+              title: const Text('Backup to file'),
+              subtitle: const Text('Save a backup to Google Drive, Files or WhatsApp. Do this before changing phones.'),
+              onTap: () async {
+                if (await guard() && context.mounted) await shareBackup(context, ref);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.restore_rounded),
+              title: const Text('Restore from backup'),
+              subtitle: const Text('Replaces the data on this phone with a backup file'),
+              onTap: () => pickAndRestore(context, ref),
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy_rounded),
+              title: const Text('Copy data as text'),
               onTap: () async {
                 if (!await guard()) return;
                 await Clipboard.setData(ClipboardData(text: c.exportJson()));
