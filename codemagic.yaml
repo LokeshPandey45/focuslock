@@ -23,3 +23,28 @@ workflows:
         script: flutter build apk --release
     artifacts:
       - build/app/outputs/flutter-apk/*.apk
+
+  focuslock-screenshots:
+    name: FocusLock Screenshots (user guide)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      flutter: stable
+    scripts:
+      - name: Generate platform scaffolding
+        script: flutter create --platforms=android,ios,web --org com.focuslock --project-name focuslock .
+      - name: Get packages
+        script: flutter pub get
+      - name: Copy real fonts for screenshots
+        script: |
+          FLUTTER_DIR="$(dirname "$(dirname "$(which flutter)")")"
+          flutter precache --universal || true
+          cp -R "$FLUTTER_DIR/bin/cache/artifacts/material_fonts" test_fonts
+          ls test_fonts
+      - name: Render screenshots
+        script: flutter test tool/screenshots/screens_test.dart --timeout 300s
+      - name: Zip screenshots
+        script: cd screenshots && zip -r ../FocusLock-screenshots.zip . && ls -la
+    artifacts:
+      - FocusLock-screenshots.zip
+      - screenshots/*.png

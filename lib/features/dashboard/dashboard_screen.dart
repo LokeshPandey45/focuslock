@@ -215,7 +215,7 @@ class _PrimaryDashboard extends StatelessWidget {
       _TopBar(p),
       GradientHeader(
         mode: p.mode,
-        title: 'Hi ${p.name}! 👋',
+        title: 'Hi ${p.name}!',
         subtitle: 'You have ${p.points} stars. Finish homework to earn more!',
         icon: Icons.star_rounded,
       ),
@@ -274,7 +274,7 @@ class _MiddleDashboard extends StatelessWidget {
       _TopBar(p),
       GradientHeader(
         mode: p.mode,
-        title: '${c.streak}-day streak 🔥',
+        title: '${c.streak}-day streak',
         subtitle: '${fmtMinutes(c.todayMinutes)} studied today · ${p.points} points',
         icon: Icons.local_fire_department_rounded,
       ),

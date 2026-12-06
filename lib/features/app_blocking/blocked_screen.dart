@@ -50,7 +50,7 @@ class BlockedScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    kid ? 'Study time first! 📚' : 'Ruk jao. Your goal is waiting.',
+                    kid ? 'Study time first!' : 'Ruk jao. Your goal is waiting.',
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, height: 1.2),
                   ),
