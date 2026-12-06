@@ -187,6 +187,14 @@ class _ChildCard extends StatelessWidget {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
+            title: const Text('Block phone Settings'),
+            subtitle: const Text('While apps are locked the child cannot open phone Settings (no turning FocusLock off, '
+                'force stop, changing time or uninstalling). Give free time when you need Settings.'),
+            value: kid.blockPhoneSettings,
+            onChanged: (v) => c.updateProfileById(kid.id, (p) => p.blockPhoneSettings = v),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
             title: const Text('Block these sites in browsers'),
             subtitle: const Text('youtube.com, instagram.com… in Chrome, Samsung Internet, Edge, Firefox, Opera'),
             value: kid.blockSites,

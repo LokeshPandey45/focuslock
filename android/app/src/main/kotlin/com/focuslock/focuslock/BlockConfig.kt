@@ -35,6 +35,7 @@ class BlockConfig(
     val alwaysApps: Set<String> = emptySet(),
     val freeUntil: Long = 0,
     val sites: Set<String> = emptySet(),
+    val blockSettings: Boolean = false,
 ) {
 
     fun isFreeTime(now: Long = System.currentTimeMillis()) = freeUntil > now
@@ -121,6 +122,7 @@ class BlockConfig(
                 strings(o.optJSONArray("alwaysApps")),
                 o.optLong("freeUntil", 0L),
                 strings(o.optJSONArray("sites")),
+                o.optBoolean("blockSettings", false),
             )
         }
 

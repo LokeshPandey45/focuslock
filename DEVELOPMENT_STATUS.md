@@ -53,6 +53,11 @@ non-binaural sounds. Om is synthesized; a real recorded chant can replace `om_ch
   reveal, music and WhatsApp share.
 - **Music tracks** (procedural, `tool/sounds/music.py`): Lo-fi Study Beat (72 bpm), Calm Piano, Morning Flute
   (raag Bhupali over tanpura) – seamless 60 s loops, kid-safe.
+- **Parent Lock**: `ParentGate` puts Settings, Profiles, Schedules, Blocked apps, Sounds and Keep-running behind the
+  PIN on child profiles; the parent area re-locks when the app is paused; optional "Block phone Settings"
+  (`blockSettings`) blocks the system Settings / package installer apps while a child's apps are locked.
+- **Restricted settings help** in the permission guide (App info button) for sideloaded installs.
+- Build fix: `file_picker` removed (compiled against SDK 34); backup restore uses a native ACTION_OPEN_DOCUMENT picker.
 - Version 1.1.0+2 shown in Settings.
 
 ## Phases

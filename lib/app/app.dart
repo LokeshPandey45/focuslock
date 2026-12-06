@@ -45,6 +45,9 @@ class _FocusLockAppState extends ConsumerState<FocusLockApp> with WidgetsBinding
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      ref.read(appControllerProvider).lockParent(); // parent area locks again when the app leaves the screen
+    }
     if (state == AppLifecycleState.resumed) {
       final c = ref.read(appControllerProvider);
       c.refreshPermission();

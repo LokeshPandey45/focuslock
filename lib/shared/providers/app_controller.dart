@@ -787,6 +787,7 @@ class AppController extends ChangeNotifier {
       'keepAlive': keepAlive || p.alwaysBlock,
       'alwaysApps': p.alwaysBlock ? p.blockedApps : <String>[],
       'freeUntil': p.freeUntil,
+      'blockSettings': p.isChild && p.blockPhoneSettings,
       'sites': p.blockSites ? {for (final a in p.blockedApps) ...?appSites[a]}.toList() : <String>[],
     });
   }

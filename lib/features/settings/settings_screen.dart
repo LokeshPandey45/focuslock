@@ -26,7 +26,17 @@ class SettingsScreen extends ConsumerWidget {
     Future<bool> guard() async => !kid || await requireParentPin(context, ref);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(
+        title: const Text('Settings'),
+        actions: [
+          if (kid)
+            TextButton.icon(
+              onPressed: c.lockParent,
+              icon: const Icon(Icons.lock_rounded),
+              label: const Text('Lock'),
+            ),
+        ],
+      ),
       body: PageBody(children: [
         AppCard(
           onTap: () => context.push('/profiles'),

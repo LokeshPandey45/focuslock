@@ -20,6 +20,10 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     private val settingsPackages = setOf(
         "com.android.settings",
+        "com.samsung.android.settings",
+        "com.coloros.settings",
+        "com.oplus.settings",
+        "com.android.settings.intelligence",
         "com.google.android.packageinstaller",
         "com.android.packageinstaller",
         "com.miui.securitycenter",
@@ -98,6 +102,12 @@ class BlockerAccessibilityService : AccessibilityService() {
                 blockApp("site:$site")
                 return
             }
+        }
+
+        // 1c) Parent locked the whole phone Settings app (child profiles)
+        if (config.blockSettings && pkg in settingsPackages) {
+            blockApp(pkg)
+            return
         }
 
         // 2) Strict mode: don't allow turning FocusLock off / uninstalling while blocking

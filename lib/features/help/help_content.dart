@@ -207,6 +207,17 @@ const helpArticles = <HelpArticle>[
     'youtube.com, instagram.com and similar sites are blocked in Chrome and other browsers too.',
     'To turn FocusLock off or uninstall it, give free time first, then open Settings.',
   ]),
+  HelpArticle(Icons.admin_panel_settings_rounded, 'Parent Lock: bachcha settings band na kar paye', 'Parent Lock: kids can\'t turn it off', [
+    'Bachche ke profile mein FocusLock ki Settings, Profiles, Schedules, Blocked apps aur Sounds PIN se hi khulte hain.',
+    'App band hote hi ya phone rakhte hi Parent area phir lock ho jaata hai. Settings mein "Lock" se turant lock karo.',
+    'Parent dashboard → "Block phone Settings" ON karo: lock ke dauraan bachcha phone ki Settings app nahi khol payega.',
+    'Aapko phone Settings chahiye to pehle Free time do.',
+  ], [
+    'On a child profile, FocusLock Settings, Profiles, Schedules, Blocked apps and Sounds open only with the PIN.',
+    'The parent area locks again when the app leaves the screen. Tap "Lock" in Settings to lock at once.',
+    'Parent dashboard → "Block phone Settings": while apps are locked, the child cannot open the phone\'s Settings app.',
+    'Need phone Settings yourself? Give free time first.',
+  ]),
   HelpArticle(Icons.gpp_maybe_rounded, '"App was denied access" / Restricted setting', '"App was denied access" / Restricted setting', [
     'Accessibility mein FocusLock ON karte waqt ye popup aaye to Close dabao.',
     'Settings → Apps → FocusLock → upar ⋮ → "Allow restricted settings" → phone ka PIN daalo.',

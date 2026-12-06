@@ -19,6 +19,7 @@ import '../features/help/tour_screen.dart';
 import '../features/motivation/motivation_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/parent_dashboard/parent_dashboard_screen.dart';
+import '../features/parent_dashboard/parent_gate.dart';
 import '../features/profiles/profiles_screen.dart';
 import '../features/scheduling/schedule_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -48,10 +49,10 @@ GoRouter buildRouter(AppController c) {
         path: '/blocked',
         builder: (_, s) => BlockedScreen(package: s.uri.queryParameters['pkg'] ?? ''),
       ),
-      GoRoute(path: '/select-apps', builder: (_, s) => SelectAppsScreen(profileId: s.uri.queryParameters['profile'])),
-      GoRoute(path: '/schedules', builder: (_, __) => const ScheduleScreen()),
-      GoRoute(path: '/sounds', builder: (_, __) => const SoundsScreen()),
-      GoRoute(path: '/protection', builder: (_, __) => const ProtectionScreen()),
+      GoRoute(path: '/select-apps', builder: (_, s) => ParentGate(child: SelectAppsScreen(profileId: s.uri.queryParameters['profile']))),
+      GoRoute(path: '/schedules', builder: (_, __) => const ParentGate(child: ScheduleScreen())),
+      GoRoute(path: '/sounds', builder: (_, __) => const ParentGate(child: SoundsScreen())),
+      GoRoute(path: '/protection', builder: (_, __) => const ParentGate(child: ProtectionScreen())),
       GoRoute(path: '/tour', builder: (_, __) => const TourScreen()),
       GoRoute(path: '/help', builder: (_, __) => const HelpScreen()),
       GoRoute(path: '/motivation', builder: (_, __) => const MotivationScreen()),
@@ -59,7 +60,7 @@ GoRouter buildRouter(AppController c) {
       GoRoute(path: '/homework', builder: (_, __) => const HomeworkScreen()),
       GoRoute(path: '/parent', builder: (_, __) => const ParentDashboardScreen()),
       GoRoute(path: '/achievements', builder: (_, __) => const AchievementsScreen()),
-      GoRoute(path: '/profiles', builder: (_, __) => const ProfilesScreen()),
+      GoRoute(path: '/profiles', builder: (_, __) => const ParentGate(child: ProfilesScreen())),
       GoRoute(path: '/goal/:id', builder: (_, s) => GoalDetailScreen(goalId: s.pathParameters['id']!)),
       GoRoute(path: '/subject/:id', builder: (_, s) => SubjectDetailScreen(subjectId: s.pathParameters['id']!)),
       StatefulShellRoute.indexedStack(
@@ -69,7 +70,7 @@ GoRouter buildRouter(AppController c) {
           StatefulShellBranch(routes: [GoRoute(path: '/plan', builder: (_, __) => const PlannerScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/goals', builder: (_, __) => const GoalsOrRewardsTab())]),
           StatefulShellBranch(routes: [GoRoute(path: '/stats', builder: (_, __) => const StatsScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/settings', builder: (_, __) => const ParentGate(showBack: false, child: SettingsScreen()))]),
         ],
       ),
     ],

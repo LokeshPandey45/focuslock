@@ -73,6 +73,7 @@ class Profile {
   int freeUntil; // epoch ms – parent-granted free time
   bool blockSites; // also block matching websites in browsers
   bool awakeCheck; // random "are you awake?" checks during sessions
+  bool blockPhoneSettings; // child: block the phone's Settings app while apps are locked
   int wakeWins; // times sleepiness was beaten (Neend Bhagao)
   int bestAlertness; // best alertness score 0..100
 
@@ -95,6 +96,7 @@ class Profile {
     this.freeUntil = 0,
     this.blockSites = true,
     this.awakeCheck = false,
+    this.blockPhoneSettings = false,
     this.wakeWins = 0,
     this.bestAlertness = 0,
   }) : blockedApps = blockedApps ??
@@ -129,6 +131,7 @@ class Profile {
         'freeUntil': freeUntil,
         'blockSites': blockSites,
         'awakeCheck': awakeCheck,
+        'blockPhoneSettings': blockPhoneSettings,
         'wakeWins': wakeWins,
         'bestAlertness': bestAlertness,
       };
@@ -152,6 +155,7 @@ class Profile {
         freeUntil: j['freeUntil'] ?? 0,
         blockSites: j['blockSites'] ?? true,
         awakeCheck: j['awakeCheck'] ?? false,
+        blockPhoneSettings: j['blockPhoneSettings'] ?? false,
         wakeWins: j['wakeWins'] ?? 0,
         bestAlertness: j['bestAlertness'] ?? 0,
       );
