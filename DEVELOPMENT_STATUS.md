@@ -42,6 +42,11 @@ non-binaural sounds. Om is synthesized; a real recorded chant can replace `om_ch
 - **Browser site blocking**: reads the address bar of Chrome, Edge, Brave, Samsung Internet, Firefox, Opera,
   Mi/HeyTap/Vivo browsers and blocks domains mapped from the blocked apps (`appSites`).
 - Kids default list now includes YouTube Kids, YouTube Music, Instagram/Facebook Lite, TikTok, Snapchat, ShareChat, Moj, Josh.
+- **Neend Bhagao** (`features/wakeup/neend_bhagao.dart`): from the focus screen – brain games (Color Trap/Stroop,
+  Reflex Tap, Maths Rush) between two reflex checks that give an alertness score before/after; Shake workout
+  (sensors_plus, tap fallback); energy sound override (Gamma 40 Hz) for the rest of the session; optional
+  "Still awake?" checks every 8–12 focused minutes with a growing alarm (kids: chime) stopped only by shaking.
+  Wins and best alertness stored per profile; badges Sleep Slayer and Night Owl Warrior.
 - Version 1.1.0+2 shown in Settings.
 
 ## Phases

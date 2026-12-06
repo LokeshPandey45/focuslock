@@ -185,6 +185,17 @@ const helpArticles = <HelpArticle>[
     'Create the parent PIN. It protects blocked apps, schedules and stopping a session.',
     'Set breaks, daily target and rewards from the Parent dashboard.',
   ]),
+  HelpArticle(Icons.bedtime_off_rounded, 'Neend aaye to: Neend Bhagao', 'Feeling sleepy: Neend Bhagao', [
+    'Focus session mein "Neend aa rahi hai? Neend Bhagao" dabao. Timer chalta rehta hai.',
+    'Brain game: pehle chhota reflex check, phir 30 sec ka Color Trap, Reflex Tap ya Maths Rush, phir dobara check. Pehle aur baad ka alertness score dikhega.',
+    'Shake workout: phone 30 baar hilao, khade hoke stretch karo, paani piyo.',
+    'Settings → "Still awake?" checks ON karo: har 8–12 min pe surprise check. 15 sec mein jawab nahi diya to alarm, jo phone hilane pe hi band hoga.',
+  ], [
+    'In a focus session tap "Feeling sleepy? Neend Bhagao". The timer keeps running.',
+    'Brain game: a short reflex check, a 30-second Color Trap, Reflex Tap or Maths Rush, then a second check. You see your alertness before and after.',
+    'Shake workout: shake the phone 30 times, stand, stretch and drink water.',
+    'Turn on Settings → "Still awake?" checks: a surprise check every 8–12 minutes. No answer in 15 seconds starts an alarm that stops only when you shake the phone.',
+  ]),
   HelpArticle(Icons.lock_rounded, 'Bachche ke liye 24 ghante lock aur free time', 'Kids: 24-hour lock and free time', [
     'Child profile mein "Always block" pehle se ON hota hai: YouTube, games, Instagram din bhar band.',
     'Parent dashboard (PIN) → "Free time 15/30/60 min" dabao. Time khatam hote hi apps phir lock.',

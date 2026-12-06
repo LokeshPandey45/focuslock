@@ -101,6 +101,7 @@ class AppController extends ChangeNotifier {
   Map<String, Map<String, int>> blockStats = {};
   bool parentUnlocked = false;
   FocusSession? lastFinished;
+  String? soundOverride; // FocusSound.name used for the rest of the running session (Neend Bhagao energy boost)
 
   Blocker get blocker => _blocker;
 
@@ -744,6 +745,7 @@ class AppController extends ChangeNotifier {
     }
     active = null;
     lastFinished = s;
+    soundOverride = null;
     _save(sync: true);
     return s;
   }
@@ -810,6 +812,21 @@ class AppController extends ChangeNotifier {
   Future<void> setHelpHinglish(bool v) async {
     helpHinglish = v;
     await _save();
+  }
+
+  /// Records a "Neend Bhagao" win and the best alertness score.
+  Future<void> recordWakeWin({int alertness = 0}) async {
+    final p = profile;
+    if (p == null) return;
+    p.wakeWins++;
+    if (alertness > p.bestAlertness) p.bestAlertness = alertness;
+    _addPoints(2);
+    await _save();
+  }
+
+  void setSoundOverride(String? name) {
+    soundOverride = name;
+    notifyListeners();
   }
 
   /// Parent grants free time: always-block and schedules pause until then.
@@ -967,6 +984,7 @@ class AppController extends ChangeNotifier {
     final recent = mySessions.where((s) => s.start.isAfter(DateTime.now().subtract(const Duration(days: 7)))).toList();
     final cleanWeek = recent.length >= 10 && recent.every((s) => s.completed);
     final subjectDone = mySubjects.any((s) => s.topics.isNotEmpty && s.progress >= 1);
+    final nightSessions = mySessions.where((s) => s.completed && (s.start.hour >= 22 || s.start.hour < 4)).length;
     double r(num v, num max) => v >= max ? 1 : v / max;
     return [
       Achievement('first', 'First Focus Session', 'Complete your first session', totalSessions >= 1, r(totalSessions, 1)),
@@ -977,6 +995,9 @@ class AppController extends ChangeNotifier {
           cleanWeek ? 1 : r(recent.where((s) => s.completed).length, 10) * (recent.every((s) => s.completed) ? 1 : 0.5)),
       Achievement('homework', 'Homework Hero', 'Finish 20 homework tasks', hwDone >= 20, r(hwDone, 20)),
       Achievement('subject', 'Subject Master', 'Finish every topic of a subject', subjectDone, subjectDone ? 1 : 0),
+      Achievement('sleep', 'Sleep Slayer', 'Beat sleepiness 10 times with Neend Bhagao', (profile?.wakeWins ?? 0) >= 10,
+          r(profile?.wakeWins ?? 0, 10)),
+      Achievement('owl', 'Night Owl Warrior', 'Complete 5 sessions after 10 PM', nightSessions >= 5, r(nightSessions, 5)),
     ];
   }
 

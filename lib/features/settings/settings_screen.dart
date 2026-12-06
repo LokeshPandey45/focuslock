@@ -109,6 +109,15 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push('/sounds'),
             ),
             SwitchListTile(
+              secondary: const Icon(Icons.bedtime_off_rounded),
+              title: const Text('"Still awake?" checks'),
+              subtitle: Text(kid
+                  ? 'Managed in the Parent dashboard'
+                  : 'A surprise check every 8–12 min of focus. No answer in 15 s = alarm until you shake the phone'),
+              value: p.awakeCheck,
+              onChanged: kid ? null : (v) => c.updateProfile((x) => x.awakeCheck = v),
+            ),
+            SwitchListTile(
               secondary: const Icon(Icons.shield_rounded),
               title: const Text('Strict mode'),
               subtitle: Text(kid

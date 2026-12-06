@@ -72,6 +72,9 @@ class Profile {
   bool alwaysBlock; // block the list all day, not only during sessions/schedules (default for kids)
   int freeUntil; // epoch ms – parent-granted free time
   bool blockSites; // also block matching websites in browsers
+  bool awakeCheck; // random "are you awake?" checks during sessions
+  int wakeWins; // times sleepiness was beaten (Neend Bhagao)
+  int bestAlertness; // best alertness score 0..100
 
   Profile({
     required this.id,
@@ -91,6 +94,9 @@ class Profile {
     this.alwaysBlock = false,
     this.freeUntil = 0,
     this.blockSites = true,
+    this.awakeCheck = false,
+    this.wakeWins = 0,
+    this.bestAlertness = 0,
   }) : blockedApps = blockedApps ??
             ['com.instagram.android', 'com.facebook.katana', 'com.google.android.youtube'];
 
@@ -122,6 +128,9 @@ class Profile {
         'alwaysBlock': alwaysBlock,
         'freeUntil': freeUntil,
         'blockSites': blockSites,
+        'awakeCheck': awakeCheck,
+        'wakeWins': wakeWins,
+        'bestAlertness': bestAlertness,
       };
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
@@ -142,6 +151,9 @@ class Profile {
         alwaysBlock: j['alwaysBlock'] ?? (UserModeX.parse(j['mode']).isChild),
         freeUntil: j['freeUntil'] ?? 0,
         blockSites: j['blockSites'] ?? true,
+        awakeCheck: j['awakeCheck'] ?? false,
+        wakeWins: j['wakeWins'] ?? 0,
+        bestAlertness: j['bestAlertness'] ?? 0,
       );
 }
 

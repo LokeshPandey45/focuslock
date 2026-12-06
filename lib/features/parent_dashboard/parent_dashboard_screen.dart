@@ -223,6 +223,13 @@ class _ChildCard extends StatelessWidget {
           }),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
+            title: const Text('"Still awake?" checks'),
+            subtitle: const Text('Gentle surprise check during study; a soft chime if there is no answer'),
+            value: kid.awakeCheck,
+            onChanged: (v) => c.updateProfileById(kid.id, (p) => p.awakeCheck = v),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
             title: const Text('Block Reels & Shorts'),
             value: kid.blockReels,
             onChanged: (v) => c.updateProfileById(kid.id, (p) => p.blockReels = v),

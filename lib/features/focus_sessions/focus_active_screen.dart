@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import '../../shared/models/models.dart';
 import '../../shared/providers/app_controller.dart';
 import '../../shared/widgets/widgets.dart';
 import '../app_blocking/permission_banner.dart';
+import '../wakeup/neend_bhagao.dart';
 import 'sound_picker.dart';
 
 /// Full-screen running session. Time is computed from persisted timestamps,
@@ -25,6 +27,8 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
   int? _nextBreakAt; // focused-seconds mark for the next kids break
   bool _finishing = false;
   bool _muted = false;
+  int? _nextAwakeAt; // focused-seconds mark for the next "still awake?" check
+  bool _checking = false;
 
   static const _quotes = [
     'Stay focused, you can do it!',
@@ -54,7 +58,7 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
     final p = c.profile;
     final a = c.active;
     final player = FocusSoundPlayer.instance;
-    final sound = FocusSound.parse(p?.focusSound);
+    final sound = FocusSound.parse(c.soundOverride ?? p?.focusSound);
     final want = p != null && a != null && !a.isPaused && !_muted && sound != FocusSound.none;
     if (want && (!player.playing || player.current != sound)) {
       player.play(sound, vol: p!.soundVolume);
@@ -63,9 +67,39 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
     }
   }
 
+  void _maybeAwakeCheck(AppController c) {
+    final p = c.profile;
+    final a = c.active;
+    if (p == null || a == null || !p.awakeCheck || a.isPaused || _checking || !mounted) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return; // not over another screen
+    final focused = a.focusedSeconds(DateTime.now());
+    _nextAwakeAt ??= focused + 480 + math.Random().nextInt(240);
+    if (focused < _nextAwakeAt! || a.remainingSeconds(DateTime.now()) < 60) return;
+    _checking = true;
+    showAwakeCheck(context, kid: p.isChild, hinglish: c.helpHinglish).then((_) {
+      _checking = false;
+      if (c.active != null) _nextAwakeAt = c.active!.focusedSeconds(DateTime.now()) + 480 + math.Random().nextInt(240);
+    });
+  }
+
+  Widget _wakeButton(AppController c) {
+    final hi = c.helpHinglish;
+    return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: const Color(0xFFFFD36B),
+        side: const BorderSide(color: Color(0x66FFD36B)),
+      ),
+      icon: const Icon(Icons.bedtime_off_rounded),
+      label: Text(hi ? 'Neend aa rahi hai? Neend Bhagao' : 'Feeling sleepy? Neend Bhagao'),
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute(fullscreenDialog: true, builder: (_) => const NeendBhagaoScreen()),
+      ),
+    );
+  }
+
   Widget _soundControl(AppController c) {
     final p = c.profile!;
-    final sound = FocusSound.parse(p.focusSound);
+    final sound = FocusSound.parse(c.soundOverride ?? p.focusSound);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
       decoration: BoxDecoration(
@@ -82,6 +116,7 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
               onTap: () async {
                 final picked = await showSoundPicker(context, ref, sound, keepPlaying: true);
                 if (picked != null) {
+                  c.setSoundOverride(null);
                   await c.updateProfile((x) => x.focusSound = picked.name);
                   _muted = false;
                   _syncSound();
@@ -162,6 +197,7 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
       }
     }
     _syncSound();
+    _maybeAwakeCheck(c);
     if (mounted) setState(() {});
   }
 
@@ -267,6 +303,8 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
                     ],
                     const SizedBox(height: 10),
                     _soundControl(c),
+                    const SizedBox(height: 10),
+                    _wakeButton(c),
                     const SizedBox(height: 28),
                     if (!p.isChild && c.canPause)
                       Padding(
