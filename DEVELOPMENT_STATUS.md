@@ -2,6 +2,8 @@
 
 _Last updated: 2026-12-06 · Version 1.0 (v1 = offline Android-first release)_
 
+**2026-12-06:** First APK built on Codemagic, installed on the owner's Android phone. Blocking + strict mode confirmed working. Play Protect blocks sideloaded Accessibility apps in India – install with Play Protect scanning paused or via `adb install`.
+
 If a new chat starts, continue from this file.
 
 ## Build status
@@ -9,8 +11,8 @@ If a new chat starts, continue from this file.
 | Item | Status |
 |---|---|
 | Source written | ✅ |
-| Compiled / run | ⚠️ **Not yet** – the authoring environment had no Flutter/Android SDK (network blocked). First compile happens in GitHub Actions. Expect a small fix round. |
-| Tests | Written (`test/core_logic_test.dart`, `test/widget_test.dart`), will run in CI |
+| Compiled / run | ✅ Compiles on Codemagic (GitHub Actions blocked by an account billing lock). APK installed and working on a real phone. |
+| Tests | 11/11 logic tests pass; widget test fixed (no pumpAndSettle) |
 | Static checks done | Bracket balance on all Dart/Kotlin files, import paths resolve |
 
 ## Phases
@@ -60,7 +62,7 @@ If a new chat starts, continue from this file.
 
 ## Next implementation steps
 
-1. Push to GitHub, run CI, fix any compile errors, install APK, test on a real phone (Xiaomi/Samsung battery settings).
+1. ✅ Done: CI build + install on phone. Next: app icon & splash, feedback from daily use.
 2. Notifications + UsageStatsManager screen-time stats.
 3. Phase 8: Chrome/Edge extension.
 4. Phase 3: Supabase schema + RLS + auth + sync (offline-first queue, `updated_at` server timestamps, last-write-wins per record).
