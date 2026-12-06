@@ -28,7 +28,44 @@ const knownAppNames = <String, String>{
   'com.reddit.frontpage': 'Reddit',
   'in.mohalla.sharechat': 'ShareChat',
   'com.netflix.mediaclient': 'Netflix',
+  'com.google.android.apps.youtube.kids': 'YouTube Kids',
+  'com.google.android.apps.youtube.music': 'YouTube Music',
+  'com.instagram.lite': 'Instagram Lite',
+  'com.facebook.lite': 'Facebook Lite',
+  'in.mohalla.video': 'Moj',
+  'com.eterno.shortvideos': 'Josh',
 };
+
+/// Websites matching blocked apps, blocked inside browsers too.
+const appSites = <String, List<String>>{
+  'com.instagram.android': ['instagram.com'],
+  'com.instagram.lite': ['instagram.com'],
+  'com.facebook.katana': ['facebook.com', 'fb.com'],
+  'com.facebook.lite': ['facebook.com', 'fb.com'],
+  'com.google.android.youtube': ['youtube.com', 'youtu.be'],
+  'com.google.android.apps.youtube.kids': ['youtubekids.com', 'youtube.com', 'youtu.be'],
+  'com.google.android.apps.youtube.music': ['music.youtube.com'],
+  'com.zhiliaoapp.musically': ['tiktok.com'],
+  'com.snapchat.android': ['snapchat.com'],
+  'com.twitter.android': ['x.com', 'twitter.com'],
+  'com.reddit.frontpage': ['reddit.com'],
+  'com.netflix.mediaclient': ['netflix.com'],
+  'in.mohalla.sharechat': ['sharechat.com'],
+};
+
+/// Default list for a new child profile.
+const kidsDefaultBlocked = [
+  'com.google.android.youtube',
+  'com.google.android.apps.youtube.kids',
+  'com.google.android.apps.youtube.music',
+  'com.instagram.android',
+  'com.facebook.katana',
+  'com.zhiliaoapp.musically',
+  'com.snapchat.android',
+  'in.mohalla.sharechat',
+  'in.mohalla.video',
+  'com.eterno.shortvideos',
+];
 
 /// Single source of truth for the app (MVVM view-model shared by features).
 /// Offline-first: every change is saved locally and pushed to the native blocker.
@@ -230,6 +267,8 @@ class AppController extends ChangeNotifier {
   }) async {
     final p = Profile(id: newId(), name: name.trim().isEmpty ? 'Me' : name.trim(), mode: mode, grade: grade);
     if (mode.isChild) {
+      p.alwaysBlock = true;
+      p.blockedApps = List.of(kidsDefaultBlocked);
       p.defaultMinutes = mode == UserMode.primary ? 15 : 25;
       p.dailyTargetMinutes = mode == UserMode.primary ? 60 : 90;
     }
@@ -741,9 +780,12 @@ class AppController extends ChangeNotifier {
                 'apps': p.blockedApps,
               })
           .toList(),
-      'strict': p.effectiveStrict,
+      'strict': p.effectiveStrict || p.alwaysBlock,
       'blockReels': p.blockReels,
-      'keepAlive': keepAlive,
+      'keepAlive': keepAlive || p.alwaysBlock,
+      'alwaysApps': p.alwaysBlock ? p.blockedApps : <String>[],
+      'freeUntil': p.freeUntil,
+      'sites': p.blockSites ? {for (final a in p.blockedApps) ...?appSites[a]}.toList() : <String>[],
     });
   }
 
@@ -770,6 +812,24 @@ class AppController extends ChangeNotifier {
     await _save();
   }
 
+  /// Parent grants free time: always-block and schedules pause until then.
+  Future<void> grantFreeTime(String profileId, int minutes) async {
+    for (final p in profiles) {
+      if (p.id == profileId) {
+        p.freeUntil = minutes <= 0 ? 0 : DateTime.now().add(Duration(minutes: minutes)).millisecondsSinceEpoch;
+      }
+    }
+    await _save(sync: true);
+  }
+
+  /// True when the current profile's apps are locked right now (outside sessions).
+  bool get appsLockedNow {
+    final p = profile;
+    if (p == null) return false;
+    if (p.freeTimeEnds != null) return false;
+    return p.alwaysBlock || activeSchedule != null;
+  }
+
   Future<void> setKeepAlive(bool v) async {
     keepAlive = v;
     await _save(sync: true);
@@ -790,6 +850,7 @@ class AppController extends ChangeNotifier {
   }
 
   String appName(String pkg) {
+    if (pkg.startsWith('site:')) return pkg.substring(5);
     final base = pkg.split('#').first;
     for (final a in installedApps) {
       if (a.package == base) return a.name;

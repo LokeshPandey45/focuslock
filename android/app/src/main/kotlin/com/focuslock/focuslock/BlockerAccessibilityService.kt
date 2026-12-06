@@ -31,6 +31,22 @@ class BlockerAccessibilityService : AccessibilityService() {
         "com.google.android.youtube",
         "com.facebook.katana",
     )
+    // Browser address bars: package -> view ids of the URL field
+    private val browserUrlIds = mapOf(
+        "com.android.chrome" to listOf("com.android.chrome:id/url_bar"),
+        "com.chrome.beta" to listOf("com.chrome.beta:id/url_bar"),
+        "com.microsoft.emmx" to listOf("com.microsoft.emmx:id/url_bar"),
+        "com.brave.browser" to listOf("com.brave.browser:id/url_bar"),
+        "com.sec.android.app.sbrowser" to listOf("com.sec.android.app.sbrowser:id/location_bar_edit_text"),
+        "org.mozilla.firefox" to listOf("org.mozilla.firefox:id/mozac_browser_toolbar_url_view"),
+        "com.opera.browser" to listOf("com.opera.browser:id/url_field"),
+        "com.opera.mini.native" to listOf("com.opera.mini.native:id/url_field"),
+        "com.mi.globalbrowser" to listOf("com.mi.globalbrowser:id/url"),
+        "com.heytap.browser" to listOf("com.heytap.browser:id/url_bar"),
+        "com.vivo.browser" to listOf("com.vivo.browser:id/url_bar"),
+    )
+    private var lastSiteCheck = 0L
+
     private val reelsIdHints = listOf("clips_viewer", "clips_video", "reel_viewer", "reel_recycler",
         "reel_player", "reels_", "shorts")
 
@@ -73,6 +89,17 @@ class BlockerAccessibilityService : AccessibilityService() {
             return
         }
 
+        // 1b) Blocked websites inside a browser
+        if (config.sites.isNotEmpty() && pkg in browserUrlIds && now - lastSiteCheck > 600) {
+            lastSiteCheck = now
+            val site = blockedSiteOpen(pkg, config.sites)
+            if (site != null) {
+                performGlobalAction(GLOBAL_ACTION_BACK)
+                blockApp("site:$site")
+                return
+            }
+        }
+
         // 2) Strict mode: don't allow turning FocusLock off / uninstalling while blocking
         if (config.strict && pkg in settingsPackages) {
             if (windowMentionsFocusLock()) {
@@ -110,6 +137,22 @@ class BlockerAccessibilityService : AccessibilityService() {
                 // If the OS refuses to open our screen, the user is still sent home.
             }
         }, 250)
+    }
+
+    private fun blockedSiteOpen(pkg: String, sites: Set<String>): String? {
+        val root = rootInActiveWindow ?: return null
+        val ids = browserUrlIds[pkg] ?: return null
+        for (id in ids) {
+            val nodes = try { root.findAccessibilityNodeInfosByViewId(id) } catch (e: Exception) { null } ?: continue
+            for (n in nodes) {
+                val url = n.text?.toString()?.lowercase() ?: continue
+                val host = url.removePrefix("https://").removePrefix("http://").substringBefore('/').removePrefix("www.").removePrefix("m.")
+                for (s in sites) {
+                    if (host == s || host.endsWith(".$s") || (host.isEmpty() && url.contains(s))) return s
+                }
+            }
+        }
+        return null
     }
 
     private fun windowMentionsFocusLock(): Boolean {

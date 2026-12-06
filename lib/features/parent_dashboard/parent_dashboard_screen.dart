@@ -176,6 +176,51 @@ class _ChildCard extends StatelessWidget {
               (v) => c.updateProfileById(kid.id, (p) => p.studyBlockMinutes = v)),
           _stepper(context, 'Break length', kid.breakMinutes, 1, 0, 20,
               (v) => c.updateProfileById(kid.id, (p) => p.breakMinutes = v)),
+          const Divider(height: 20),
+          const Text('App lock', style: TextStyle(fontWeight: FontWeight.w700)),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Always block (24 hours)'),
+            subtitle: const Text('Blocked apps stay locked all day, not only during study time. Give free time when you want.'),
+            value: kid.alwaysBlock,
+            onChanged: (v) => c.updateProfileById(kid.id, (p) => p.alwaysBlock = v),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Block these sites in browsers'),
+            subtitle: const Text('youtube.com, instagram.com… in Chrome, Samsung Internet, Edge, Firefox, Opera'),
+            value: kid.blockSites,
+            onChanged: (v) => c.updateProfileById(kid.id, (p) => p.blockSites = v),
+          ),
+          Builder(builder: (context) {
+            final ends = kid.freeTimeEnds;
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                ends == null
+                    ? (kid.alwaysBlock ? 'Apps are locked now.' : 'Apps are locked only during sessions and schedules.')
+                    : 'Free time until ${TimeOfDay.fromDateTime(ends).format(context)} – apps are open.',
+                style: TextStyle(fontWeight: FontWeight.w600, color: ends == null ? AppColors.primary : AppColors.success),
+              ),
+              const SizedBox(height: 6),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final m in const [15, 30, 60])
+                  ActionChip(
+                    avatar: const Icon(Icons.lock_open_rounded, size: 16),
+                    label: Text('Free time $m min'),
+                    onPressed: () async {
+                      await c.grantFreeTime(kid.id, m);
+                      if (context.mounted) toast(context, '${kid.name} has $m minutes of free time');
+                    },
+                  ),
+                if (ends != null)
+                  ActionChip(
+                    avatar: const Icon(Icons.lock_rounded, size: 16),
+                    label: const Text('End free time'),
+                    onPressed: () => c.grantFreeTime(kid.id, 0),
+                  ),
+              ]),
+            ]);
+          }),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Block Reels & Shorts'),

@@ -114,6 +114,35 @@ class _ScheduleChip extends StatelessWidget {
   }
 }
 
+/// Child profiles: shows whether apps are locked or free time is running; otherwise the schedule chip.
+class _LockChip extends StatelessWidget {
+  const _LockChip(this.c, this.p);
+  final AppController c;
+  final Profile p;
+  @override
+  Widget build(BuildContext context) {
+    final ends = p.freeTimeEnds;
+    if (ends == null && !p.alwaysBlock) return _ScheduleChip(c);
+    final free = ends != null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: AppCard(
+        color: (free ? AppColors.success : AppColors.primary).withValues(alpha: 0.08),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(children: [
+          Icon(free ? Icons.lock_open_rounded : Icons.lock_rounded, color: free ? AppColors.success : AppColors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(ends != null
+                ? 'Free time until ${TimeOfDay.fromDateTime(ends).format(context)}'
+                : 'YouTube & games are locked. Finish study, then ask a parent for free time.'),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
 class _QuickBlock extends ConsumerWidget {
   const _QuickBlock(this.p);
   final Profile p;
@@ -220,7 +249,8 @@ class _PrimaryDashboard extends StatelessWidget {
         icon: Icons.star_rounded,
       ),
       const _StartFocusButton(label: 'Start study time', big: true),
-      _ScheduleChip(c),
+      const PermissionBanner(),
+      _LockChip(c, p),
       _TodayPlan(c, big: true, title: 'My homework today'),
       if (next != null) ...[
         const SectionHeader('Next reward'),
@@ -280,7 +310,7 @@ class _MiddleDashboard extends StatelessWidget {
       ),
       const _StartFocusButton(),
       const PermissionBanner(),
-      _ScheduleChip(c),
+      _LockChip(c, p),
       const SizedBox(height: 4),
       SectionHeader('Homework due', action: 'All', onAction: () => context.push('/homework')),
       if (soon.isEmpty)

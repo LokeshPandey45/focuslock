@@ -17,7 +17,10 @@ import java.util.Locale
  *   "schedules": [{"enabled":true,"days":[1,2,3,4,5],"startMin":540,"endMin":660,
  *                  "apps":["com.facebook.katana"]}],
  *   "strict": true,                        // block Settings/uninstall pages for FocusLock while blocking
- *   "blockReels": true                     // kick out of Reels/Shorts while blocking
+ *   "blockReels": true,                    // kick out of Reels/Shorts while blocking
+ *   "alwaysApps": ["com.google.android.youtube"],  // blocked all day (kids), except during free time
+ *   "freeUntil": 0,                        // epoch ms: parent-granted free time pauses always-block + schedules
+ *   "sites": ["youtube.com"]               // domains blocked in browsers while blocking is active
  * }
  */
 data class Schedule(val days: Set<Int>, val startMin: Int, val endMin: Int, val apps: Set<String>)
@@ -29,12 +32,19 @@ class BlockConfig(
     val strict: Boolean,
     val blockReels: Boolean,
     val keepAlive: Boolean = true,
+    val alwaysApps: Set<String> = emptySet(),
+    val freeUntil: Long = 0,
+    val sites: Set<String> = emptySet(),
 ) {
+
+    fun isFreeTime(now: Long = System.currentTimeMillis()) = freeUntil > now
 
     /** Apps that must be blocked right now. */
     fun blockedNow(now: Long = System.currentTimeMillis()): Set<String> {
         val result = HashSet<String>()
         if (sessionEnd > now) result.addAll(sessionApps)
+        if (isFreeTime(now)) return result // free time pauses always-block and schedules (not a running session)
+        result.addAll(alwaysApps)
         val cal = Calendar.getInstance().apply { timeInMillis = now }
         val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
         val today = mondayBased(cal.get(Calendar.DAY_OF_WEEK))
@@ -108,6 +118,9 @@ class BlockConfig(
                 o.optBoolean("strict", false),
                 o.optBoolean("blockReels", false),
                 o.optBoolean("keepAlive", true),
+                strings(o.optJSONArray("alwaysApps")),
+                o.optLong("freeUntil", 0L),
+                strings(o.optJSONArray("sites")),
             )
         }
 

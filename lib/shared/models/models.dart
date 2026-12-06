@@ -69,6 +69,9 @@ class Profile {
   int breakMinutes;
   String focusSound; // FocusSound.name, 'none' = silent
   double soundVolume; // 0..1
+  bool alwaysBlock; // block the list all day, not only during sessions/schedules (default for kids)
+  int freeUntil; // epoch ms – parent-granted free time
+  bool blockSites; // also block matching websites in browsers
 
   Profile({
     required this.id,
@@ -85,10 +88,18 @@ class Profile {
     this.breakMinutes = 5,
     this.focusSound = 'none',
     this.soundVolume = 0.6,
+    this.alwaysBlock = false,
+    this.freeUntil = 0,
+    this.blockSites = true,
   }) : blockedApps = blockedApps ??
             ['com.instagram.android', 'com.facebook.katana', 'com.google.android.youtube'];
 
   bool get isChild => mode.isChild;
+
+  DateTime? get freeTimeEnds {
+    if (freeUntil <= DateTime.now().millisecondsSinceEpoch) return null;
+    return DateTime.fromMillisecondsSinceEpoch(freeUntil);
+  }
 
   /// Child profiles are always strict: a child cannot end a session or turn blocking off.
   bool get effectiveStrict => strictMode || isChild;
@@ -108,6 +119,9 @@ class Profile {
         'breakMinutes': breakMinutes,
         'focusSound': focusSound,
         'soundVolume': soundVolume,
+        'alwaysBlock': alwaysBlock,
+        'freeUntil': freeUntil,
+        'blockSites': blockSites,
       };
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
@@ -125,6 +139,9 @@ class Profile {
         breakMinutes: j['breakMinutes'] ?? 5,
         focusSound: j['focusSound'] ?? 'none',
         soundVolume: (j['soundVolume'] as num?)?.toDouble() ?? 0.6,
+        alwaysBlock: j['alwaysBlock'] ?? (UserModeX.parse(j['mode']).isChild),
+        freeUntil: j['freeUntil'] ?? 0,
+        blockSites: j['blockSites'] ?? true,
       );
 }
 

@@ -28,6 +28,8 @@ class BlockedScreen extends ConsumerWidget {
       until = '${(r ~/ 60).toString().padLeft(2, '0')}:${(r % 60).toString().padLeft(2, '0')} left in your session';
     } else if (schedule != null) {
       until = '"${schedule.name}" until ${fmtMinOfDay(schedule.endMin)}';
+    } else if (p?.alwaysBlock == true) {
+      until = (p?.isChild ?? false) ? 'Ask a parent for free time' : 'Always blocked';
     }
     final kid = p?.isChild ?? false;
     return Scaffold(

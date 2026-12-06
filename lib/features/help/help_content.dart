@@ -185,6 +185,17 @@ const helpArticles = <HelpArticle>[
     'Create the parent PIN. It protects blocked apps, schedules and stopping a session.',
     'Set breaks, daily target and rewards from the Parent dashboard.',
   ]),
+  HelpArticle(Icons.lock_rounded, 'Bachche ke liye 24 ghante lock aur free time', 'Kids: 24-hour lock and free time', [
+    'Child profile mein "Always block" pehle se ON hota hai: YouTube, games, Instagram din bhar band.',
+    'Parent dashboard (PIN) → "Free time 15/30/60 min" dabao. Time khatam hote hi apps phir lock.',
+    'Chrome ya dusre browser mein youtube.com, instagram.com bhi block hote hain.',
+    'FocusLock band ya uninstall karna ho to pehle Free time do, phir Settings mein jao.',
+  ], [
+    'Child profiles have "Always block" on: YouTube, games and Instagram stay closed all day.',
+    'Parent dashboard (PIN) → "Free time 15/30/60 min". When it ends, apps lock again.',
+    'youtube.com, instagram.com and similar sites are blocked in Chrome and other browsers too.',
+    'To turn FocusLock off or uninstall it, give free time first, then open Settings.',
+  ]),
   HelpArticle(Icons.battery_charging_full_rounded, '"Close all apps" ke baad bhi blocking', 'Blocking after "Close all apps"', [
     'Settings → Keep FocusLock running kholo.',
     'Battery "No restrictions" aur Autostart ON karo.',

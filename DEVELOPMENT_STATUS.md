@@ -36,6 +36,12 @@ non-binaural sounds. Om is synthesized; a real recorded chant can replace `om_ch
 - **Backup to file / Restore** (share_plus, file_picker), also on the first screen for new phones.
 - **In-app tour** (shown once after the first profile, per mode) and **Help** screen with articles in
   Hinglish/English and how-to video links (`help_content.dart` → `howToVideos`, fill URLs after upload).
+- **Always block + free time** (kids default): blocked list active 24 h (`alwaysApps`), parent grants free time
+  (`freeUntil`) that pauses always-block and schedules. Strict anti-bypass (Settings/uninstall pages) is on whenever
+  apps are locked; giving free time is how a parent reaches FocusLock's settings.
+- **Browser site blocking**: reads the address bar of Chrome, Edge, Brave, Samsung Internet, Firefox, Opera,
+  Mi/HeyTap/Vivo browsers and blocks domains mapped from the blocked apps (`appSites`).
+- Kids default list now includes YouTube Kids, YouTube Music, Instagram/Facebook Lite, TikTok, Snapchat, ShareChat, Moj, Josh.
 - Version 1.1.0+2 shown in Settings.
 
 ## Phases

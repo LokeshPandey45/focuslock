@@ -157,6 +157,22 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
             SwitchListTile(
+              secondary: const Icon(Icons.lock_clock_rounded),
+              title: const Text('Always block these apps'),
+              subtitle: Text(kid ? 'Managed in the Parent dashboard' : 'Blocked all day, not only during sessions and schedules'),
+              value: p.alwaysBlock,
+              onChanged: kid ? null : (v) => c.updateProfile((x) => x.alwaysBlock = v),
+            ),
+            SwitchListTile(
+              secondary: const Icon(Icons.public_off_rounded),
+              title: const Text('Block these sites in browsers'),
+              subtitle: const Text('youtube.com, instagram.com… in Chrome and other browsers'),
+              value: p.blockSites,
+              onChanged: (v) async {
+                if (await guard()) await c.updateProfile((x) => x.blockSites = v);
+              },
+            ),
+            SwitchListTile(
               secondary: const Icon(Icons.video_library_rounded),
               title: const Text('Block Reels & Shorts'),
               subtitle: const Text('During focus, close Instagram Reels / YouTube Shorts but keep the app usable (best effort)'),

@@ -74,6 +74,8 @@ class FocusGuardService : Service() {
         val now = System.currentTimeMillis()
         return when {
             cfg.sessionEnd > now -> "Focus session until " + SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(cfg.sessionEnd))
+            cfg.isFreeTime(now) -> "Free time until " + SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(cfg.freeUntil))
+            cfg.alwaysApps.isNotEmpty() -> "Apps locked – protecting study time"
             cfg.blockedNow(now).isNotEmpty() -> "Schedule active – distracting apps are blocked"
             BlockerAccessibilityService.instance == null -> "Blocker is off – tap to fix"
             else -> "Protecting your focus"
