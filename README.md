@@ -22,6 +22,7 @@ One Flutter codebase for **Android, iOS and Web (PWA)**. Real app blocking on An
 | Analytics: focus time, improvement vs last week, interrupted sessions, best day, per subject | ✅ |
 | Multiple profiles per device, light/dark theme, tablet/desktop layout | ✅ |
 | Export / delete all data (privacy) | ✅ |
+| Focus sounds: binaural 6–40 Hz, Om chant, brown/pink noise, rain (offline loops) | ✅ |
 | Website blocking extension, cloud sync, iOS Screen Time | ⏳ next phases – see `DEVELOPMENT_STATUS.md` |
 
 ## Get the APK on your phone (no setup on your laptop)

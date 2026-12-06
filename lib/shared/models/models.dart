@@ -67,6 +67,8 @@ class Profile {
   int points; // focus points (stars for kids)
   int studyBlockMinutes; // automatic break interval (kids)
   int breakMinutes;
+  String focusSound; // FocusSound.name, 'none' = silent
+  double soundVolume; // 0..1
 
   Profile({
     required this.id,
@@ -81,6 +83,8 @@ class Profile {
     this.points = 0,
     this.studyBlockMinutes = 20,
     this.breakMinutes = 5,
+    this.focusSound = 'none',
+    this.soundVolume = 0.6,
   }) : blockedApps = blockedApps ??
             ['com.instagram.android', 'com.facebook.katana', 'com.google.android.youtube'];
 
@@ -102,6 +106,8 @@ class Profile {
         'points': points,
         'studyBlockMinutes': studyBlockMinutes,
         'breakMinutes': breakMinutes,
+        'focusSound': focusSound,
+        'soundVolume': soundVolume,
       };
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
@@ -117,6 +123,8 @@ class Profile {
         points: j['points'] ?? 0,
         studyBlockMinutes: j['studyBlockMinutes'] ?? 20,
         breakMinutes: j['breakMinutes'] ?? 5,
+        focusSound: j['focusSound'] ?? 'none',
+        soundVolume: (j['soundVolume'] as num?)?.toDouble() ?? 0.6,
       );
 }
 

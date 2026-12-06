@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/platform/capabilities.dart';
+import '../../core/services/focus_sounds.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/models/models.dart';
 import '../../shared/providers/app_controller.dart';
@@ -98,6 +99,13 @@ class SettingsScreen extends ConsumerWidget {
                 final n = int.tryParse(v ?? '');
                 if (n != null && n > 0) await c.updateProfile((x) => x.dailyTargetMinutes = n);
               },
+            ),
+            ListTile(
+              leading: const Icon(Icons.headphones_rounded),
+              title: const Text('Focus sounds'),
+              subtitle: const Text('Binaural beats, Om, brown/pink noise, rain'),
+              trailing: Text(FocusSound.parse(p.focusSound).label),
+              onTap: () => context.push('/sounds'),
             ),
             SwitchListTile(
               secondary: const Icon(Icons.shield_rounded),

@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/services/focus_sounds.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/models/models.dart';
 import '../../shared/providers/app_controller.dart';
 import '../../shared/widgets/widgets.dart';
 import '../app_blocking/permission_banner.dart';
+import 'sound_picker.dart';
 
 /// Full-screen running session. Time is computed from persisted timestamps,
 /// so it stays correct after the app is closed or the phone restarts.
@@ -22,6 +24,7 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
   DateTime? _autoBreakEnds; // kids automatic break
   int? _nextBreakAt; // focused-seconds mark for the next kids break
   bool _finishing = false;
+  bool _muted = false;
 
   static const _quotes = [
     'Stay focused, you can do it!',
@@ -35,12 +38,92 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncSound());
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    FocusSoundPlayer.instance.stop();
     super.dispose();
+  }
+
+  /// Plays the profile's focus sound while focusing; silent on breaks, when muted and after the session.
+  void _syncSound() {
+    final c = ref.read(appControllerProvider);
+    final p = c.profile;
+    final a = c.active;
+    final player = FocusSoundPlayer.instance;
+    final sound = FocusSound.parse(p?.focusSound);
+    final want = p != null && a != null && !a.isPaused && !_muted && sound != FocusSound.none;
+    if (want && (!player.playing || player.current != sound)) {
+      player.play(sound, vol: p!.soundVolume);
+    } else if (!want && player.playing) {
+      player.pause();
+    }
+  }
+
+  Widget _soundControl(AppController c) {
+    final p = c.profile!;
+    final sound = FocusSound.parse(p.focusSound);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+      ),
+      child: Column(children: [
+        Row(children: [
+          Icon(soundIcon(sound), color: Colors.white, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: InkWell(
+              onTap: () async {
+                final picked = await showSoundPicker(context, ref, sound, keepPlaying: true);
+                if (picked != null) {
+                  await c.updateProfile((x) => x.focusSound = picked.name);
+                  _muted = false;
+                  _syncSound();
+                }
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  sound == FocusSound.none ? 'Add focus sound' : '${sound.label}${sound.needsHeadphones ? ' · headphones' : ''}',
+                  style: const TextStyle(color: Colors.white, fontSize: 14, decoration: TextDecoration.underline),
+                ),
+              ),
+            ),
+          ),
+          if (sound != FocusSound.none)
+            IconButton(
+              tooltip: _muted ? 'Unmute' : 'Mute',
+              color: Colors.white,
+              icon: Icon(_muted ? Icons.volume_off_rounded : Icons.volume_up_rounded),
+              onPressed: () {
+                setState(() => _muted = !_muted);
+                _syncSound();
+              },
+            ),
+        ]),
+        if (sound != FocusSound.none && !_muted)
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: const Color(0xFF6FD3FF),
+              thumbColor: Colors.white,
+              inactiveTrackColor: Colors.white.withValues(alpha: 0.2),
+            ),
+            child: Slider(
+              value: p.soundVolume.clamp(0.0, 1.0).toDouble(),
+              onChanged: (v) {
+                FocusSoundPlayer.instance.setVolume(v);
+                c.updateProfile((x) => x.soundVolume = v);
+              },
+            ),
+          ),
+      ]),
+    );
   }
 
   void _tick() {
@@ -78,6 +161,7 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
         }
       }
     }
+    _syncSound();
     if (mounted) setState(() {});
   }
 
@@ -181,6 +265,8 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
                       const SizedBox(height: 10),
                       _pill(Icons.shield_rounded, p.isChild ? 'Parent-controlled session' : 'Strict mode ON'),
                     ],
+                    const SizedBox(height: 10),
+                    _soundControl(c),
                     const SizedBox(height: 28),
                     if (!p.isChild && c.canPause)
                       Padding(

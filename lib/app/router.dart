@@ -10,6 +10,7 @@ import '../features/calendar/calendar_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/focus_sessions/focus_active_screen.dart';
 import '../features/focus_sessions/session_complete_screen.dart';
+import '../features/focus_sessions/sound_picker.dart';
 import '../features/goals/goal_detail_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/goals/subject_detail_screen.dart';
@@ -45,6 +46,7 @@ GoRouter buildRouter(AppController c) {
       ),
       GoRoute(path: '/select-apps', builder: (_, s) => SelectAppsScreen(profileId: s.uri.queryParameters['profile'])),
       GoRoute(path: '/schedules', builder: (_, __) => const ScheduleScreen()),
+      GoRoute(path: '/sounds', builder: (_, __) => const SoundsScreen()),
       GoRoute(path: '/calendar', builder: (_, __) => const CalendarScreen()),
       GoRoute(path: '/homework', builder: (_, __) => const HomeworkScreen()),
       GoRoute(path: '/parent', builder: (_, __) => const ParentDashboardScreen()),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/services/focus_sounds.dart';
 import '../../shared/models/models.dart';
 import '../../shared/providers/app_controller.dart';
 import '../../shared/widgets/widgets.dart';
+import 'sound_picker.dart';
 
 /// Bottom sheet to configure and start a focus session.
 Future<void> showFocusSetup(BuildContext context, WidgetRef ref, {String? subjectId, String? label, int? minutes}) {
@@ -29,6 +31,7 @@ class _FocusSetupState extends ConsumerState<_FocusSetup> {
   late SessionType type;
   String? subjectId;
   late final TextEditingController label;
+  late FocusSound sound;
 
   @override
   void initState() {
@@ -38,6 +41,7 @@ class _FocusSetupState extends ConsumerState<_FocusSetup> {
     minutes = widget.minutes ?? p.defaultMinutes;
     subjectId = widget.subjectId;
     label = TextEditingController(text: widget.label ?? '');
+    sound = FocusSound.parse(p.focusSound);
     type = switch (p.mode) {
       UserMode.primary || UserMode.middle => SessionType.homework,
       UserMode.career => SessionType.study,
@@ -98,6 +102,26 @@ class _FocusSetupState extends ConsumerState<_FocusSetup> {
             const SizedBox(height: 12),
             TextField(controller: label, decoration: const InputDecoration(labelText: 'Session goal (optional)')),
             const SizedBox(height: 12),
+            AppCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              onTap: () async {
+                final picked = await showSoundPicker(context, ref, sound);
+                if (picked != null && mounted) setState(() => sound = picked);
+              },
+              child: Row(children: [
+                Icon(soundIcon(sound), color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('Focus sound', style: TextStyle(fontSize: 12)),
+                    Text(sound.label + (sound.needsHeadphones ? '  ·  use headphones' : ''),
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ]),
+            ),
+            const SizedBox(height: 12),
             Row(children: [
               Icon(Icons.block_rounded, size: 18, color: Theme.of(context).colorScheme.primary),
               const SizedBox(width: 8),
@@ -118,6 +142,9 @@ class _FocusSetupState extends ConsumerState<_FocusSetup> {
                 label: Text('Start $minutes min'),
                 onPressed: () async {
                   Navigator.pop(context);
+                  if (sound.name != p.focusSound) {
+                    await c.updateProfile((x) => x.focusSound = sound.name);
+                  }
                   await c.startSession(
                     minutes: minutes,
                     type: type,
