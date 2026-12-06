@@ -203,6 +203,12 @@ class SettingsScreen extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Column(children: [
             ListTile(
+              leading: const Icon(Icons.auto_awesome_rounded),
+              title: const Text('Motivation'),
+              subtitle: const Text('Animated thoughts with music – share on WhatsApp'),
+              onTap: () => context.push('/motivation'),
+            ),
+            ListTile(
               leading: const Icon(Icons.help_rounded),
               title: const Text('Help & app tour'),
               subtitle: const Text('Tour, how-to videos and guides (Hinglish / English)'),

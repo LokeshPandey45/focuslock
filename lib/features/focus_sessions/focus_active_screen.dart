@@ -10,6 +10,7 @@ import '../../shared/models/models.dart';
 import '../../shared/providers/app_controller.dart';
 import '../../shared/widgets/widgets.dart';
 import '../app_blocking/permission_banner.dart';
+import '../motivation/thoughts.dart';
 import '../wakeup/neend_bhagao.dart';
 import 'sound_picker.dart';
 
@@ -30,13 +31,6 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
   int? _nextAwakeAt; // focused-seconds mark for the next "still awake?" check
   bool _checking = false;
 
-  static const _quotes = [
-    'Stay focused, you can do it!',
-    'Reels can wait. Your goals can\'t.',
-    'Small steps every day.',
-    'Deep work beats busy work.',
-    'One session at a time.',
-  ];
 
   @override
   void initState() {
@@ -229,7 +223,9 @@ class _FocusActiveScreenState extends ConsumerState<FocusActiveScreen> {
     final subject = c.subjectById(a.subjectId);
     final autoBreak = _autoBreakEnds;
     final onBreak = a.isPaused;
-    final quote = _quotes[(a.startAt.minute) % _quotes.length];
+    final pool = thoughtsFor(p.mode);
+    final th = pool[(a.focusedSeconds(now) ~/ 180 + a.startAt.minute) % pool.length]; // new thought every 3 min
+    final quote = c.helpHinglish ? th.hi : th.en;
 
     return PopScope(
       canPop: false,

@@ -5,6 +5,9 @@ import 'package:just_audio/just_audio.dart';
 /// Each asset is a seamless 60-second loop.
 enum FocusSound {
   none('None', 'No sound', null, false, true),
+  lofi('Lo-fi Study Beat', 'Music · soft beat and keys for long study', 'lofi_study', false, true),
+  piano('Calm Piano', 'Music · gentle piano for reading and revision', 'calm_piano', false, true),
+  flute('Morning Flute', 'Music · bansuri in raag Bhupali over a tanpura drone', 'morning_flute', false, true),
   beta14('Beta 14 Hz', 'Binaural · normal study focus', 'beta_14hz', true, false),
   beta20('Beta 20 Hz', 'Binaural · deep focus, coding, work', 'beta_20hz', true, false),
   gamma40('Gamma 40 Hz', 'Binaural · peak concentration', 'gamma_40hz', true, false),

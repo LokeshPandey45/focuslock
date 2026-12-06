@@ -47,6 +47,12 @@ non-binaural sounds. Om is synthesized; a real recorded chant can replace `om_ch
   (sensors_plus, tap fallback); energy sound override (Gamma 40 Hz) for the rest of the session; optional
   "Still awake?" checks every 8–12 focused minutes with a growing alarm (kids: chime) stopped only by shaking.
   Wins and best alertness stored per profile; badges Sleep Slayer and Night Owl Warrior.
+- **Motivation**: 40+ thoughts (Hinglish/English; original + traditional: Kabir, Vivekananda, Gita, Gandhi,
+  Chanakya) by audience; "Aaj ka vichaar" card on every dashboard, rotating thought on the focus screen (3 min),
+  one on the block screen; full-screen animated player (`/motivation`) with drifting colours, stars, word-by-word
+  reveal, music and WhatsApp share.
+- **Music tracks** (procedural, `tool/sounds/music.py`): Lo-fi Study Beat (72 bpm), Calm Piano, Morning Flute
+  (raag Bhupali over tanpura) – seamless 60 s loops, kid-safe.
 - Version 1.1.0+2 shown in Settings.
 
 ## Phases

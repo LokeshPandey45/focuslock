@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../shared/models/models.dart';
 import '../../shared/providers/app_controller.dart';
 import '../../shared/widgets/widgets.dart';
+import '../motivation/thoughts.dart';
 
 /// Shown when the user opens a blocked app (opened by the native blocker).
 class BlockedScreen extends ConsumerWidget {
@@ -64,7 +65,15 @@ class BlockedScreen extends ConsumerWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 16, height: 1.4),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
+                  Builder(builder: (_) {
+                    final pool = thoughtsFor(p?.mode ?? UserMode.career);
+                    final th = pool[(now.minute + tried) % pool.length];
+                    return Text('"${c.helpHinglish ? th.hi : th.en}"${th.by != null ? '\n— ${th.by}' : ''}',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 14, fontStyle: FontStyle.italic, height: 1.4));
+                  }),
+                  const SizedBox(height: 20),
                   if (until.isNotEmpty)
                     Text(until, style: const TextStyle(color: Color(0xFF6FD3FF), fontSize: 16, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),

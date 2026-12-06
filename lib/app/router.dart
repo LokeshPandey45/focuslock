@@ -16,6 +16,7 @@ import '../features/goals/goal_detail_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/goals/subject_detail_screen.dart';
 import '../features/help/tour_screen.dart';
+import '../features/motivation/motivation_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/parent_dashboard/parent_dashboard_screen.dart';
 import '../features/profiles/profiles_screen.dart';
@@ -53,6 +54,7 @@ GoRouter buildRouter(AppController c) {
       GoRoute(path: '/protection', builder: (_, __) => const ProtectionScreen()),
       GoRoute(path: '/tour', builder: (_, __) => const TourScreen()),
       GoRoute(path: '/help', builder: (_, __) => const HelpScreen()),
+      GoRoute(path: '/motivation', builder: (_, __) => const MotivationScreen()),
       GoRoute(path: '/calendar', builder: (_, __) => const CalendarScreen()),
       GoRoute(path: '/homework', builder: (_, __) => const HomeworkScreen()),
       GoRoute(path: '/parent', builder: (_, __) => const ParentDashboardScreen()),

@@ -7,6 +7,7 @@ import '../../shared/widgets/widgets.dart';
 
 IconData soundIcon(FocusSound s) => switch (s) {
       FocusSound.none => Icons.volume_off_rounded,
+      FocusSound.lofi || FocusSound.piano || FocusSound.flute => Icons.music_note_rounded,
       FocusSound.om || FocusSound.omAlpha => Icons.self_improvement_rounded,
       FocusSound.rain => Icons.water_drop_rounded,
       FocusSound.brown || FocusSound.pink => Icons.graphic_eq_rounded,

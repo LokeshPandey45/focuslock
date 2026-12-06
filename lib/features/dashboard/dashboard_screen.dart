@@ -8,6 +8,7 @@ import '../../shared/providers/app_controller.dart';
 import '../../shared/widgets/widgets.dart';
 import '../app_blocking/permission_banner.dart';
 import '../focus_sessions/focus_setup_sheet.dart';
+import '../motivation/motivation_screen.dart';
 import '../study_planner/task_tile.dart';
 
 /// Picks a different dashboard for each user mode.
@@ -249,6 +250,7 @@ class _PrimaryDashboard extends StatelessWidget {
         icon: Icons.star_rounded,
       ),
       const _StartFocusButton(label: 'Start study time', big: true),
+      const ThoughtCard(),
       const PermissionBanner(),
       _LockChip(c, p),
       _TodayPlan(c, big: true, title: 'My homework today'),
@@ -308,6 +310,7 @@ class _MiddleDashboard extends StatelessWidget {
         subtitle: '${fmtMinutes(c.todayMinutes)} studied today · ${p.points} points',
         icon: Icons.local_fire_department_rounded,
       ),
+      const ThoughtCard(),
       const _StartFocusButton(),
       const PermissionBanner(),
       _LockChip(c, p),
@@ -343,6 +346,7 @@ class _CareerDashboard extends StatelessWidget {
         subtitle: 'Streak ${c.streak} days · ${c.completedSessions} sessions completed',
         icon: Icons.rocket_launch_rounded,
       ),
+      const ThoughtCard(),
       const SizedBox(height: 14),
       _FocusSummary(c, p),
       const _StartFocusButton(),
@@ -375,6 +379,7 @@ class _WorkDashboard extends StatelessWidget {
         subtitle: '${fmtMinutes(deep.fold<int>(0, (a, s) => a + s.minutes))} in ${deep.length} deep-work blocks',
         icon: Icons.bolt_rounded,
       ),
+      const ThoughtCard(),
       const _StartFocusButton(label: 'Start deep work'),
       const PermissionBanner(),
       _ScheduleChip(c),
