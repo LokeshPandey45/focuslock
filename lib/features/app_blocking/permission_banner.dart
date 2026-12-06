@@ -97,27 +97,44 @@ Future<void> showPermissionGuide(BuildContext context, WidgetRef ref) {
     context: context,
     builder: (ctx) => AlertDialog(
       title: const Text('Enable app blocking'),
-      content: const Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('1. Tap "Open settings".'),
-          SizedBox(height: 6),
-          Text('2. Open "Installed apps" / "Downloaded apps".'),
-          SizedBox(height: 6),
-          Text('3. Choose "FocusLock App Blocker" and turn it ON.'),
-          SizedBox(height: 6),
-          Text('4. Come back to FocusLock.'),
-          SizedBox(height: 12),
-          Text(
-            'Tip: On Xiaomi, Oppo, Vivo, Realme and Samsung phones also allow FocusLock to run in background '
-            '(Battery > No restrictions), otherwise the phone may stop the blocker.',
-            style: TextStyle(fontSize: 12),
-          ),
-        ],
+      content: const SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('1. Tap "Open settings".'),
+            SizedBox(height: 6),
+            Text('2. Open "Installed apps" / "Downloaded apps".'),
+            SizedBox(height: 6),
+            Text('3. Choose "FocusLock App Blocker" and turn it ON.'),
+            SizedBox(height: 6),
+            Text('4. Come back to FocusLock.'),
+            SizedBox(height: 14),
+            Text('Seeing "App was denied access" or "Restricted setting"?',
+                style: TextStyle(fontWeight: FontWeight.w700)),
+            SizedBox(height: 4),
+            Text('Android blocks this for apps installed from WhatsApp, Chrome or a file manager. '
+                'Tap "App info" below → ⋮ (top right) → "Allow restricted settings" → confirm with your PIN, '
+                'then turn the blocker ON again.',
+                style: TextStyle(fontSize: 13)),
+            SizedBox(height: 12),
+            Text(
+              'Tip: On Xiaomi, Oppo, Vivo, Realme and Samsung phones also allow FocusLock to run in background '
+              '(Battery > No restrictions), otherwise the phone may stop the blocker.',
+              style: TextStyle(fontSize: 12),
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
+        TextButton(
+          onPressed: () {
+            Navigator.pop(ctx);
+            c.blocker.openAppSettings();
+          },
+          child: const Text('App info'),
+        ),
         FilledButton(
           onPressed: () {
             Navigator.pop(ctx);

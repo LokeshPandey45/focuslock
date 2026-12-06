@@ -207,6 +207,17 @@ const helpArticles = <HelpArticle>[
     'youtube.com, instagram.com and similar sites are blocked in Chrome and other browsers too.',
     'To turn FocusLock off or uninstall it, give free time first, then open Settings.',
   ]),
+  HelpArticle(Icons.gpp_maybe_rounded, '"App was denied access" / Restricted setting', '"App was denied access" / Restricted setting', [
+    'Accessibility mein FocusLock ON karte waqt ye popup aaye to Close dabao.',
+    'Settings → Apps → FocusLock → upar ⋮ → "Allow restricted settings" → phone ka PIN daalo.',
+    'Ab Accessibility → FocusLock App Blocker ON karo.',
+    'Option na dikhe to pehle ek baar toggle dabake popup dekho, phir dobara App info kholo.',
+  ], [
+    'If this popup appears while turning FocusLock on in Accessibility, tap Close.',
+    'Settings → Apps → FocusLock → ⋮ (top right) → "Allow restricted settings" → enter your phone PIN.',
+    'Now turn on Accessibility → FocusLock App Blocker.',
+    'If the option is missing, tap the toggle once to see the popup, then open App info again.',
+  ]),
   HelpArticle(Icons.battery_charging_full_rounded, '"Close all apps" ke baad bhi blocking', 'Blocking after "Close all apps"', [
     'Settings → Keep FocusLock running kholo.',
     'Battery "No restrictions" aur Autostart ON karo.',
