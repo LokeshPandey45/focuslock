@@ -24,6 +24,7 @@ import java.util.Locale
 class FocusGuardService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
+    private var usage: UsageBlocker? = null
     private val refresh = object : Runnable {
         override fun run() {
             if (!update()) return
@@ -48,10 +49,17 @@ class FocusGuardService : Service() {
         }
         handler.removeCallbacks(refresh)
         handler.post(refresh)
+        if (BlockConfig.load(this).engine == "usage") {
+            if (usage == null) usage = UsageBlocker(this)
+            usage?.start()
+        } else {
+            usage?.stop()
+        }
         return START_STICKY
     }
 
     override fun onDestroy() {
+        usage?.stop()
         handler.removeCallbacks(refresh)
         super.onDestroy()
     }
@@ -59,7 +67,7 @@ class FocusGuardService : Service() {
     /** Updates the notification; stops the service when it is no longer needed. */
     private fun update(): Boolean {
         val cfg = BlockConfig.load(this)
-        if (!cfg.keepAlive && !cfg.isBlockingActive()) {
+        if (!cfg.keepAlive && cfg.engine != "usage" && !cfg.isBlockingActive()) {
             stopForegroundCompat()
             stopSelf()
             return false
@@ -77,7 +85,8 @@ class FocusGuardService : Service() {
             cfg.isFreeTime(now) -> "Free time until " + SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(cfg.freeUntil))
             cfg.alwaysApps.isNotEmpty() -> "Apps locked – protecting study time"
             cfg.blockedNow(now).isNotEmpty() -> "Schedule active – distracting apps are blocked"
-            BlockerAccessibilityService.instance == null -> "Blocker is off – tap to fix"
+            cfg.engine == "usage" && (!UsageBlocker.hasUsageAccess(this) || !UsageBlocker.hasOverlay(this)) -> "Bank-safe mode needs permissions – tap to fix"
+            cfg.engine != "usage" && BlockerAccessibilityService.instance == null -> "Blocker is off – tap to fix"
             else -> "Protecting your focus"
         }
     }
@@ -121,7 +130,7 @@ class FocusGuardService : Service() {
         /** Starts the guard if it is needed. Safe to call often and from anywhere. */
         fun ensure(context: Context) {
             val cfg = BlockConfig.load(context)
-            if (!cfg.keepAlive && !cfg.isBlockingActive()) return
+            if (!cfg.keepAlive && cfg.engine != "usage" && !cfg.isBlockingActive()) return
             try {
                 val i = Intent(context, FocusGuardService::class.java)
                 if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(i) else context.startService(i)

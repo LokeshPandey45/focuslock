@@ -36,6 +36,7 @@ class BlockConfig(
     val freeUntil: Long = 0,
     val sites: Set<String> = emptySet(),
     val blockSettings: Boolean = false,
+    val engine: String = "accessibility", // "accessibility" (strongest) or "usage" (Bank-safe)
 ) {
 
     fun isFreeTime(now: Long = System.currentTimeMillis()) = freeUntil > now
@@ -123,6 +124,7 @@ class BlockConfig(
                 o.optLong("freeUntil", 0L),
                 strings(o.optJSONArray("sites")),
                 o.optBoolean("blockSettings", false),
+                o.optString("engine", "accessibility"),
             )
         }
 

@@ -162,7 +162,16 @@ class SettingsScreen extends ConsumerWidget {
               onTap: caps.appBlocking ? () => showPermissionGuide(context, ref) : null,
             ),
             ListTile(
-              leading: Icon(Icons.shield_rounded, color: c.health.killed ? AppColors.danger : null),
+              leading: const Icon(Icons.tune_rounded),
+              title: const Text('Blocking mode'),
+              subtitle: Text(c.bankSafe
+                  ? 'Bank-safe – banking apps work (no Reels-only or website blocking)'
+                  : 'Strongest – switch to Bank-safe if a banking app refuses to open'),
+              trailing: Text(c.bankSafe ? 'Bank-safe' : 'Strongest'),
+              onTap: () => context.push('/blocking-mode'),
+            ),
+            ListTile(
+              leading: Icon(Icons.shield_rounded, color: c.blockerKilled ? AppColors.danger : null),
               title: const Text('Keep FocusLock running'),
               subtitle: const Text('Stop the phone from closing the blocker (battery, autostart, recents)'),
               onTap: () => context.push('/protection'),
@@ -185,7 +194,9 @@ class SettingsScreen extends ConsumerWidget {
             SwitchListTile(
               secondary: const Icon(Icons.public_off_rounded),
               title: const Text('Block these sites in browsers'),
-              subtitle: const Text('youtube.com, instagram.com… in Chrome and other browsers'),
+              subtitle: Text(c.bankSafe
+                  ? 'Needs Strongest blocking mode'
+                  : 'youtube.com, instagram.com… in Chrome and other browsers'),
               value: p.blockSites,
               onChanged: (v) async {
                 if (await guard()) await c.updateProfile((x) => x.blockSites = v);
@@ -194,7 +205,9 @@ class SettingsScreen extends ConsumerWidget {
             SwitchListTile(
               secondary: const Icon(Icons.video_library_rounded),
               title: const Text('Block Reels & Shorts'),
-              subtitle: const Text('During focus, close Instagram Reels / YouTube Shorts but keep the app usable (best effort)'),
+              subtitle: Text(c.bankSafe
+                  ? 'Needs Strongest blocking mode'
+                  : 'During focus, close Instagram Reels / YouTube Shorts but keep the app usable (best effort)'),
               value: p.blockReels,
               onChanged: (v) async {
                 if (await guard()) await c.updateProfile((x) => x.blockReels = v);

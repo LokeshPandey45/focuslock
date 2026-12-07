@@ -60,6 +60,8 @@ class Blocker {
         batteryUnrestricted: m['batteryUnrestricted'] == true,
         notificationsAllowed: m['notificationsAllowed'] != false,
         manufacturer: (m['manufacturer'] ?? '').toString(),
+        usageAccess: m['usageAccess'] == true,
+        overlay: m['overlay'] == true,
       );
     } catch (_) {
       return const BlockerHealth();
@@ -90,6 +92,8 @@ class Blocker {
   Future<void> openAutostart() => _call('openAutostart');
   Future<void> openAppSettings() => _call('openAppSettings');
   Future<void> requestNotifications() => _call('requestNotifications');
+  Future<void> openUsageAccess() => _call('openUsageAccess');
+  Future<void> openOverlay() => _call('openOverlay');
 
   Future<void> saveConfig(Map<String, dynamic> config) async {
     if (!isSupported) return;
@@ -150,13 +154,19 @@ class BlockerHealth {
   final bool batteryUnrestricted;
   final bool notificationsAllowed;
   final String manufacturer;
+  final bool usageAccess; // Bank-safe engine
+  final bool overlay; // Bank-safe engine
   const BlockerHealth({
     this.enabled = false,
     this.running = false,
     this.batteryUnrestricted = false,
     this.notificationsAllowed = true,
     this.manufacturer = '',
+    this.usageAccess = false,
+    this.overlay = false,
   });
+
+  bool get bankSafeReady => usageAccess && overlay;
 
   /// Turned on but killed by the phone (common after "clear all" on Xiaomi/Oppo/Vivo/Realme).
   bool get killed => enabled && !running;

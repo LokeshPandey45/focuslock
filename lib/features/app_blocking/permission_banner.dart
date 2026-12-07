@@ -27,7 +27,7 @@ class PermissionBanner extends ConsumerWidget {
         ),
       );
     }
-    if (c.permissionGranted && c.health.killed) {
+    if (c.permissionGranted && c.blockerKilled) {
       return Padding(
         padding: const EdgeInsets.only(top: 12),
         child: AppCard(
@@ -74,9 +74,11 @@ class PermissionBanner extends ConsumerWidget {
             ),
           ]),
           const SizedBox(height: 6),
-          const Text(
-            'FocusLock needs Android Accessibility permission to see which app is open and block distracting apps. '
-            'Nothing is recorded or sent anywhere.',
+          Text(
+            c.bankSafe
+                ? 'Bank-safe mode needs Usage access and "Display over other apps" to block distracting apps.'
+                : 'FocusLock needs Android Accessibility permission to see which app is open and block distracting apps. '
+                    'Nothing is recorded or sent anywhere. Bank app not opening? Use Bank-safe mode in Settings.',
             style: TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF6B3E00)),
           ),
           const SizedBox(height: 10),
@@ -93,6 +95,10 @@ class PermissionBanner extends ConsumerWidget {
 
 Future<void> showPermissionGuide(BuildContext context, WidgetRef ref) {
   final c = ref.read(appControllerProvider);
+  if (c.bankSafe) {
+    context.push('/blocking-mode');
+    return Future.value();
+  }
   return showDialog(
     context: context,
     builder: (ctx) => AlertDialog(

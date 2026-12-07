@@ -58,6 +58,11 @@ non-binaural sounds. Om is synthesized; a real recorded chant can replace `om_ch
   (`blockSettings`) blocks the system Settings / package installer apps while a child's apps are locked.
 - **Restricted settings help** in the permission guide (App info button) for sideloaded installs.
 - Build fix: `file_picker` removed (compiled against SDK 34); backup restore uses a native ACTION_OPEN_DOCUMENT picker.
+- **Bank-safe blocking mode** (`UsageBlocker.kt`): banks like ICICI iMobile refuse to run while a sideloaded
+  Accessibility service is on. Alternative engine inside FocusGuardService polls UsageEvents (700 ms) for the
+  foreground app and opens the block screen (SYSTEM_ALERT_WINDOW allows the background start). Supports sessions,
+  schedules, always-block, free time and phone-Settings lock; not Reels-only or browser-site blocking.
+  `BootReceiver` restarts the guard after reboot/update. Chosen in Settings › Blocking mode (`engine` in config).
 - Version 1.1.0+2 shown in Settings.
 
 ## Phases

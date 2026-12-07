@@ -75,6 +75,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         if (pkg == packageName) return
 
         val config = BlockConfig.load(this)
+        if (config.engine == "usage") return // Bank-safe mode handles blocking
         val now = System.currentTimeMillis()
         if (now - lastGuardCheck > 5 * 60_000) {
             lastGuardCheck = now

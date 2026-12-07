@@ -97,6 +97,8 @@ class AppController extends ChangeNotifier {
   BlockerHealth health = const BlockerHealth();
   bool keepAlive = true; // Always-on protection (Focus Guard notification)
   bool tourSeen = false;
+  String blockEngine = 'accessibility'; // 'accessibility' (strongest) or 'usage' (Bank-safe)
+  bool get bankSafe => blockEngine == 'usage';
   bool helpHinglish = true;
   Map<String, Map<String, int>> blockStats = {};
   bool parentUnlocked = false;
@@ -128,6 +130,7 @@ class AppController extends ChangeNotifier {
     darkMode = j['darkMode'] ?? false;
     keepAlive = j['keepAlive'] ?? true;
     tourSeen = j['tourSeen'] ?? false;
+    blockEngine = j['blockEngine'] ?? 'accessibility';
     helpHinglish = j['helpHinglish'] ?? true;
     goals = _list(j['goals'], Goal.fromJson);
     subjects = _list(j['subjects'], Subject.fromJson);
@@ -209,6 +212,7 @@ class AppController extends ChangeNotifier {
         'darkMode': darkMode,
         'keepAlive': keepAlive,
         'tourSeen': tourSeen,
+        'blockEngine': blockEngine,
         'helpHinglish': helpHinglish,
         'goals': goals.map((e) => e.toJson()).toList(),
         'subjects': subjects.map((e) => e.toJson()).toList(),
@@ -788,18 +792,21 @@ class AppController extends ChangeNotifier {
       'alwaysApps': p.alwaysBlock ? p.blockedApps : <String>[],
       'freeUntil': p.freeUntil,
       'blockSettings': p.isChild && p.blockPhoneSettings,
+      'engine': blockEngine,
       'sites': p.blockSites ? {for (final a in p.blockedApps) ...?appSites[a]}.toList() : <String>[],
     });
   }
 
   Future<void> refreshPermission() async {
-    final v = await _blocker.isPermissionGranted();
     final h = await _blocker.health();
+    final v = bankSafe ? h.bankSafeReady : await _blocker.isPermissionGranted();
     final changed = v != permissionGranted ||
         h.running != health.running ||
         h.enabled != health.enabled ||
         h.batteryUnrestricted != health.batteryUnrestricted ||
-        h.notificationsAllowed != health.notificationsAllowed;
+        h.notificationsAllowed != health.notificationsAllowed ||
+        h.usageAccess != health.usageAccess ||
+        h.overlay != health.overlay;
     permissionGranted = v;
     health = h;
     if (changed) notifyListeners();
@@ -847,6 +854,15 @@ class AppController extends ChangeNotifier {
     if (p.freeTimeEnds != null) return false;
     return p.alwaysBlock || activeSchedule != null;
   }
+
+  Future<void> setBlockEngine(String v) async {
+    blockEngine = v;
+    await _save(sync: true);
+    await refreshPermission();
+  }
+
+  /// Blocker stopped by the phone (only meaningful for the Accessibility engine).
+  bool get blockerKilled => !bankSafe && health.killed;
 
   Future<void> setKeepAlive(bool v) async {
     keepAlive = v;

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/achievements/achievements_screen.dart';
 import '../features/analytics/stats_screen.dart';
 import '../features/app_blocking/blocked_screen.dart';
+import '../features/app_blocking/blocking_mode_screen.dart';
 import '../features/app_blocking/protection_screen.dart';
 import '../features/app_blocking/select_apps_screen.dart';
 import '../features/calendar/calendar_screen.dart';
@@ -54,6 +55,7 @@ GoRouter buildRouter(AppController c) {
       GoRoute(path: '/sounds', builder: (_, __) => const ParentGate(child: SoundsScreen())),
       GoRoute(path: '/protection', builder: (_, __) => const ParentGate(child: ProtectionScreen())),
       GoRoute(path: '/tour', builder: (_, __) => const TourScreen()),
+      GoRoute(path: '/blocking-mode', builder: (_, __) => const ParentGate(child: BlockingModeScreen())),
       GoRoute(path: '/help', builder: (_, __) => const HelpScreen()),
       GoRoute(path: '/motivation', builder: (_, __) => const MotivationScreen()),
       GoRoute(path: '/calendar', builder: (_, __) => const CalendarScreen()),

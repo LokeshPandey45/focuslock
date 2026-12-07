@@ -69,6 +69,14 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "openAutostart" -> result.success(openAutostart())
+                "openUsageAccess" -> {
+                    openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS, withPackage = false)
+                    result.success(true)
+                }
+                "openOverlay" -> {
+                    openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, withPackage = true)
+                    result.success(true)
+                }
                 "openAppSettings" -> {
                     openAppDetails()
                     result.success(true)
@@ -109,7 +117,20 @@ class MainActivity : FlutterActivity() {
             "batteryUnrestricted" to pm.isIgnoringBatteryOptimizations(packageName),
             "notificationsAllowed" to notifOk,
             "manufacturer" to Build.MANUFACTURER.lowercase(),
+            "usageAccess" to UsageBlocker.hasUsageAccess(this),
+            "overlay" to UsageBlocker.hasOverlay(this),
         )
+    }
+
+    private fun openSettings(action: String, withPackage: Boolean) {
+        try {
+            val i = Intent(action)
+            if (withPackage) i.data = Uri.parse("package:$packageName")
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(i)
+        } catch (e: Exception) {
+            openAppDetails()
+        }
     }
 
     private fun openAppDetails() {

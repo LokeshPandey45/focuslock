@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/platform/capabilities.dart';
 import '../../core/theme/app_theme.dart';
@@ -65,6 +66,16 @@ class _ProtectionScreenState extends ConsumerState<ProtectionScreen> with Widget
     }
     final brand = h.manufacturer.isEmpty ? 'your phone' : h.manufacturer[0].toUpperCase() + h.manufacturer.substring(1);
     final steps = <_Step>[
+      if (c.bankSafe)
+        _Step(
+          'Bank-safe mode permissions',
+          'Usage access and "Display over other apps" must be allowed.',
+          h.bankSafeReady,
+          h.bankSafeReady ? null : ('Fix', () async {
+            context.push('/blocking-mode');
+          }),
+        )
+      else
       _Step(
         'App blocker ON and running',
         h.killed

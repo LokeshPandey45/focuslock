@@ -207,6 +207,17 @@ const helpArticles = <HelpArticle>[
     'youtube.com, instagram.com and similar sites are blocked in Chrome and other browsers too.',
     'To turn FocusLock off or uninstall it, give free time first, then open Settings.',
   ]),
+  HelpArticle(Icons.account_balance_rounded, 'Bank app nahi khul raha (iMobile, UPI)', 'Banking app won\'t open (iMobile, UPI)', [
+    'Kuch bank apps Accessibility wale apps ke saath khulne se mana karte hain.',
+    'Settings → Blocking mode → "Bank-safe" chuno.',
+    'Usage access aur "Display over other apps" allow karo.',
+    'Accessibility mein FocusLock App Blocker OFF karo. Ab bank app khulega aur blocking bhi chalegi.',
+  ], [
+    'Some banking apps refuse to open while an Accessibility app is on.',
+    'Settings → Blocking mode → choose "Bank-safe".',
+    'Allow Usage access and "Display over other apps".',
+    'Turn off FocusLock App Blocker in Accessibility. The bank app opens and blocking keeps working.',
+  ]),
   HelpArticle(Icons.admin_panel_settings_rounded, 'Parent Lock: bachcha settings band na kar paye', 'Parent Lock: kids can\'t turn it off', [
     'Bachche ke profile mein FocusLock ki Settings, Profiles, Schedules, Blocked apps aur Sounds PIN se hi khulte hain.',
     'App band hote hi ya phone rakhte hi Parent area phir lock ho jaata hai. Settings mein "Lock" se turant lock karo.',
